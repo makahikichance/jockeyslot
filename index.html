@@ -214,9 +214,11 @@ body.fever .cabinet{background:linear-gradient(135deg,#ff5d5d,#ffd23f,#52e07a,#4
 /* 320x50はゲーム中も画面の一番上に固定。本文の上に場所を確保するので、開いた直後は何にも重ならない */
 .ad.sticky{position:sticky;top:0;z-index:15;max-width:none;padding:env(safe-area-inset-top,0px) 0 2px;background:var(--night);border-bottom:1px solid var(--line)}
 .ad.sticky small{margin:0;line-height:1.2}
-html:has(.ad.sticky .adbox>:not(script)){padding-top:0;scroll-padding-top:calc(60px + env(safe-area-inset-top,0px))}
+html:has(.ad.sticky .adbox>:not(script)):not(:has(.dock)){padding-top:0;scroll-padding-top:calc(60px + env(safe-area-inset-top,0px))}
 /* ゲーム画面は余白を詰めて、上の広告と下の発走ボタンが1画面に収まるようにする */
 body:has(.dock) main{gap:8px;padding-block:8px}
+/* 広告はタイトル画面と結果画面だけ。ゲーム画面（.dockがある間）は隠す */
+body:has(.dock) .ad{display:none}
 /* 連打してもダブルタップで画面が拡大しないようにする（ピンチ操作や通常のタップはそのまま） */
 html,body{touch-action:manipulation}
 button,.big,.link,.sharex,.choices button,.reel{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
