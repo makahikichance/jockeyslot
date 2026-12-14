@@ -935,7 +935,7 @@ async function saveImage(btn){
       if(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})){shareFile=f;sh.textContent="画像つきでXにシェア";hint.textContent="共有画面でXを選ぶと、画像つきで投稿できます"}}catch(e){}},"image/png");
     sh.addEventListener("click",e=>{
       if(shareFile&&!shareFailed){e.preventDefault();
-        navigator.share({files:[shareFile],text:shareQ.get("text")||"",url:shareQ.get("url")||""}).catch(err=>{if(err&&err.name==="AbortError")return;shareFailed=true;sh.textContent="画像をコピーしてXでシェア";hint.textContent="共有できませんでした。もう一度押すと、画像をコピーしてXを開きます"});
+        navigator.share({files:[shareFile],text:[shareQ.get("text"),shareQ.get("url")].filter(Boolean).join("\n")}).catch(err=>{if(err&&err.name==="AbortError")return;shareFailed=true;sh.textContent="画像をコピーしてXでシェア";hint.textContent="共有できませんでした。もう一度押すと、画像をコピーしてXを開きます"});
         return}
       try{
       const bp=new Promise((r,j)=>cv.toBlob(x=>x?r(x):j(0),"image/png"));
