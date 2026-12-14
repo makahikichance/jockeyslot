@@ -1,0 +1,925 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>騎手人生スロット</title>
+<meta name="claude:search" content="競馬の騎手の一生を1タップずつ回して遊ぶ人生スロットゲーム。8つの能力がGからSに育ち、分かれ道や事件を経て、通算勝利数、重賞勝利数、G1勝利数の結果カードが出る。ナイター競馬場と金枠の筐体、枠色のスマホ向けデザイン。優駿との出会いは大当たりイベントで重賞を勝ちやすくなり、全盛期にはフィーバータイムに突入する。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@500;900&family=Barlow+Condensed:ital,wght@1,800&display=swap">
+<style>
+/* ナイター競馬の筐体：照明 → 電光掲示板 → 金枠の4×2リール → 実況 → 発走ボタン。夜の一色に固定 */
+:root{color-scheme:dark;--night:#050a18;--navy:#0d1830;--line:#2b3d66;--ink:#f3f6ff;--sub:#9db0d6;--gold:#f6c453;--gold2:#8a6018;--led:#ffb62e;--turf:#17824a;
+--disp:"Dela Gothic One",sans-serif;--body:"Zen Kaku Gothic New",system-ui,sans-serif;--num:"Barlow Condensed",var(--body);--dot:"DotGothic16",var(--body)}
+*{box-sizing:border-box}
+body{color:var(--ink);font-family:var(--body);font-weight:500;line-height:1.6;min-height:100vh;
+background:radial-gradient(ellipse 55% 30% at 8% 0,#cfe2ff55,transparent 70%),radial-gradient(ellipse 55% 30% at 92% 0,#cfe2ff55,transparent 70%),linear-gradient(180deg,#0a1530,var(--night) 55%,#06170f 85%,#0b3320) fixed var(--night)}
+main{max-width:460px;margin:0 auto;padding-block:16px 24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:12px}
+.hero{text-align:center;margin:14px -12px 0;padding-inline:12px;position:relative;isolation:isolate;overflow-x:clip}
+/* ナイターの照明：左右のサーチライトがゆっくり揺れ、金の速度線が走る */
+.hero::before,.hero::after{content:"";position:absolute;top:-24px;width:62%;height:340px;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#d6e8ff80,#d6e8ff1c 55%,transparent);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);transform-origin:50% 0}
+.hero::before{left:-16%;animation:beamL 6s ease-in-out infinite alternate}
+.hero::after{right:-16%;animation:beamR 7.5s ease-in-out infinite alternate}
+@keyframes beamL{from{transform:rotate(-16deg)}to{transform:rotate(12deg)}}
+@keyframes beamR{from{transform:rotate(16deg)}to{transform:rotate(-12deg)}}
+.streaks{position:absolute;inset:70px 0 96px;z-index:-1;overflow:hidden;pointer-events:none}
+.streaks i{position:absolute;left:0;height:2px;width:46%;border-radius:2px;background:linear-gradient(90deg,transparent,#ffe08a,transparent);opacity:0;animation:dash 2.8s linear infinite}
+.streaks i:nth-child(1){top:8%;animation-delay:.9s}.streaks i:nth-child(2){top:30%;width:60%;animation-delay:1.7s}.streaks i:nth-child(3){top:52%;animation-delay:.4s}.streaks i:nth-child(4){top:74%;width:54%;animation-delay:2.2s}.streaks i:nth-child(5){top:92%;animation-delay:1.3s}
+@keyframes dash{0%{transform:translateX(-120%);opacity:0}12%,60%{opacity:.85}100%{transform:translateX(260%);opacity:0}}
+.kick{font:italic 800 .82rem var(--num);letter-spacing:.55em;padding-left:.55em;color:var(--sub)}
+.bulbs{height:10px;margin:8px 4px;background:radial-gradient(circle,#ffe08a 0 3px,transparent 4px) 0 50%/18px 10px repeat-x;filter:drop-shadow(0 0 4px #ffb62e);animation:bulb 1.1s steps(1) infinite}
+.bulbs+h1+.bulbs{animation-delay:-.55s}
+@keyframes bulb{0%{opacity:1}50%{opacity:.3}}
+h1{font-family:var(--disp);font-weight:400;line-height:1;margin:8px 0;text-align:center;transform:skewX(-8deg);filter:drop-shadow(0 5px 0 #000) drop-shadow(0 0 22px #f6c45377)}
+h1 b{display:block;font-weight:400;font-size:4.1rem;letter-spacing:.02em;padding-right:.1em;animation:slam .85s cubic-bezier(.2,.9,.3,1.15) both,tshine 3.6s 1.1s ease-in-out infinite;
+  background:linear-gradient(105deg,transparent 42%,#fffd 50%,transparent 58%) 200% 0/250% 100% no-repeat,linear-gradient(180deg,#fff8d6 6%,#ffd45a 40%,#c4851a 54%,#ffe08a 62%,#f6c453);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes slam{0%{transform:scale(1.9) translateX(46px);opacity:0;filter:blur(10px)}55%{opacity:1;filter:none}78%{transform:scale(.96)}100%{transform:none}}
+@keyframes tshine{0%,35%{background-position:200% 0,0 0}75%,100%{background-position:-100% 0,0 0}}
+h1 span{display:inline-block;margin-top:8px;padding:3px 14px 5px 22px;font-size:1.8rem;letter-spacing:.4em;color:#fff;background:linear-gradient(180deg,#e53844 0 50%,#a5121f 50%);border:3px solid var(--gold);border-radius:6px;text-shadow:0 3px 0 #4a0710;box-shadow:0 0 0 2px #000,0 0 26px #d4202f88;animation:ribbon .6s .6s cubic-bezier(.2,1.25,.4,1) both}
+.catch::before,.catch::after{content:"";height:2px;width:34px;background:linear-gradient(90deg,transparent,var(--gold))}.catch::after{transform:scaleX(-1)}
+@keyframes fadeup{from{transform:translateY(8px);opacity:0}}
+.gates{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.gates i{font:italic 800 1.05rem/1 var(--num);text-align:center;padding:6px 0 5px;border-radius:5px;box-shadow:inset 0 -3px 0 #0004,0 0 10px #0006;animation:gate .5s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(.7s + var(--i)*.07s)}
+@keyframes gate{from{transform:translateY(14px) scale(.6);opacity:0}}
+@keyframes ribbon{from{transform:scaleX(.15);opacity:0}}
+.catch{display:flex;align-items:center;justify-content:center;gap:10px;animation:fadeup .6s 1s ease-out both;margin-top:12px;font-weight:900;font-size:1.02rem;letter-spacing:.22em;padding-left:.22em;color:var(--gold);text-shadow:0 2px 0 #000}
+.modal{position:fixed;inset:0;z-index:30;background:#000c;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal .box{max-width:360px;width:100%;background:var(--navy);border:2px solid var(--gold);border-radius:14px;padding:20px 18px 14px;text-align:center;display:flex;flex-direction:column;gap:10px;box-shadow:0 0 40px #000}
+.modal .box b{font-size:1.1rem;color:var(--gold)}
+.lead span{display:inline-block}
+.lead{margin-top:2px;font-size:.9rem;line-height:1.9;text-wrap:balance;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
+.chips i{font-style:normal;font-size:.74rem;font-weight:800;padding:2px 11px;border:1px solid var(--gold2);border-radius:999px;background:#0b1530;color:var(--gold)}
+.note{margin-top:8px;font-size:.72rem;color:var(--sub)}
+@media (max-width:360px){h1 b{font-size:3.5rem}h1 span{font-size:1.5rem}}
+p{margin:0}
+.waku{display:grid;grid-template-columns:repeat(8,1fr);height:8px;border-radius:2px;overflow:hidden}
+.panel{background:linear-gradient(180deg,#14223f,var(--navy));border:1px solid var(--line);border-radius:10px;padding:14px}
+.center{text-align:center}.sub{color:var(--sub);font-size:.85rem}
+input{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:8px;border:2px solid var(--line);background:#060d1f;color:var(--ink)}
+button{font:inherit;font-weight:900;cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--ink);background:linear-gradient(180deg,#1d3159,#111f3d)}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.big{font-family:var(--disp);font-weight:400;font-size:1.4rem;letter-spacing:.08em;color:#2a1700;border:2px solid #fff0b8;border-radius:999px;padding:16px;width:100%;
+background:linear-gradient(180deg,#fff0a8,var(--gold) 48%,#d9961f 52%,#f3bd45);box-shadow:0 6px 0 var(--gold2),0 0 26px #f6c45355}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 var(--gold2)}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+.head b{font-family:var(--disp);font-weight:400;font-size:1.3rem;transform:skewX(-8deg)}
+.course{height:10px;border-radius:99px;background:#1b2848;position:relative;margin-right:10px}
+.course i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0f5c34,#4be08c);transition:width .4s}
+.course::after{content:"";position:absolute;right:-10px;top:-4px;width:10px;height:18px;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/10px 10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;gap:1px;background:#000;border:3px solid #39435c;border-radius:8px;padding:4px}
+.stats>div{padding:4px 0;background:radial-gradient(#1a1a1a 1px,#050505 1.2px) 0 0/4px 4px}
+.stats b{display:block;font-family:var(--dot);font-weight:400;font-size:1.8rem;line-height:1.2;color:var(--led);text-shadow:0 0 8px #ff9d00aa;font-variant-numeric:tabular-nums}
+.stats small{color:#d8dde8;font-size:.7rem}
+.cabinet{padding:5px;border-radius:14px;background:linear-gradient(135deg,#ffe9a0,#9c6c17 30%,#f6d06b 55%,#7d540f 80%,#ffe08a);box-shadow:0 8px 24px #000a}
+.reels{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#05070d;border-radius:10px;padding:5px}
+.reel{--glow:transparent;background:#0c1222;border-radius:7px;overflow:hidden;text-align:center;min-width:0;border:1px solid #333f5c}
+.cap{font-size:.68rem;font-weight:900;white-space:nowrap;padding:3px 0}
+.win{height:78px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;
+background:linear-gradient(180deg,#000 0,#1c2744 30%,#2c3a60 50%,#1c2744 70%,#000 100%);box-shadow:inset 0 0 18px var(--glow)}
+.rank{font-family:var(--num);font-style:italic;font-size:3.5rem;line-height:1;filter:drop-shadow(0 3px 0 #000)}
+.gain{font-family:var(--num);font-size:1.05rem;height:22px;line-height:21px;color:var(--sub);background:#070b16}
+.reel .win{height:60px}
+.dl{font-family:var(--num);font-style:italic;font-weight:800;font-size:2.2rem;line-height:1;filter:drop-shadow(0 2px 0 #000);font-variant-numeric:tabular-nums}
+.dl.up{color:#4fd8ff}.dl.up2{color:#4fe487}.dl.up25{color:#ff9d2e;text-shadow:0 0 8px #ff9d2e77}.dl.up3{color:#b48cff;text-shadow:0 0 10px #b48cff88}.dl.up4{color:#ff6fd0;text-shadow:0 0 14px #ff6fd0aa}
+.dl.up5{background:linear-gradient(180deg,#ff5d5d,#ffd23f,#52e07a,#4db8ff,#c77dff);-webkit-background-clip:text;background-clip:text;color:transparent;animation:hue 2s linear infinite}
+.dl.dn{color:#ff7b70}.dl.dn2{color:#ff3b3b;text-shadow:0 0 10px #ff3b3b88}.dl.z{color:#7385ad;font-size:1.5rem}.dl.rk{color:var(--gold);text-shadow:0 0 14px #f6c453}
+.spinning .dl{color:#ffd86b}.spinning .gv{display:inline-block;animation:roll2 .09s linear infinite}
+@keyframes roll2{from{transform:translateY(-40px)}to{transform:translateY(40px)}}
+.reel.wait{border-color:var(--gold);animation:waitglow .45s ease-in-out infinite alternate}
+@keyframes waitglow{from{box-shadow:0 0 0 1px var(--gold),0 0 6px #ffd23f55}to{box-shadow:0 0 0 2px #fff0b8,0 0 22px #ffd23fcc}}
+@media (prefers-reduced-motion:reduce){.reel.wait{animation:none}}
+.reel.stop .dl{animation:land .25s ease-out}
+.upl{position:absolute;top:3px;right:4px;font:italic 800 .7rem var(--num);color:#2a1700;background:var(--gold);padding:0 5px;border-radius:3px}
+.reel .gain{height:30px;line-height:1;display:flex;align-items:center;justify-content:center;gap:5px;color:var(--ink);overflow:hidden}
+.reel .gain .rank{font-size:1.5rem}.reel .gain .val{font-size:1.15rem}
+@keyframes roll{from{transform:translateY(-40px)}to{transform:translateY(40px)}}
+.reel[data-r=B]{--glow:#ff625788}.reel[data-r=A]{--glow:#f6c453cc;border-color:var(--gold)}.reel[data-r=S]{--glow:#fff;border-color:#fff;animation:hue 2s linear infinite}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+.reel.stop .rank{animation:land .25s ease-out}
+@keyframes land{0%{transform:translateY(-22px) scale(1.25)}70%{transform:translateY(4px)}}
+.reel.up .win::after{content:"";position:absolute;inset:0;background:#fff;animation:flash .6s ease-out forwards;pointer-events:none}
+@keyframes flash{from{opacity:.85}to{opacity:0}}
+.rG{color:#8791a5}.rF{color:#fff}.rE{color:#8fe3ff}.rD{color:#5b9dff}.rC{color:#4fe487}.rB{color:#ff6257}.rA{color:var(--gold)}
+.rS{background:linear-gradient(180deg,#ff5d5d,#ffd23f,#52e07a,#4db8ff,#c77dff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.news{min-height:84px;display:flex;flex-direction:column;justify-content:center;gap:0;padding:8px 12px;font-size:.96rem;line-height:1.55;border-top:3px solid var(--turf)}
+/* 下段：左〜中央がコメント欄、右が発走ボタン（ボタンが隠れる分かれ道では、コメント欄が全幅になる） */
+.dock{display:flex;gap:10px;align-items:stretch}
+.dock .news{flex:1;min-width:0}
+.dock .col{flex:0 0 34%;min-width:0;align-self:flex-start;display:flex;flex-direction:column;gap:8px}
+.dock .news{min-height:120px}
+.dock .big{white-space:pre-line;width:100%;height:76px;flex:none;min-width:0;font-size:1.05rem;line-height:1.3;letter-spacing:.02em;padding:6px;border-radius:20px;overflow:hidden}
+.dock .big{color:#fff;border-color:#ffd0c8;text-shadow:0 2px 0 #7a0e0e;background:linear-gradient(180deg,#ff8a7a,#ee2f2f 48%,#c01414 52%,#e63a3a);box-shadow:0 6px 0 #8a1010,0 0 26px #ff3b3b55}
+.dock .big:active{box-shadow:0 2px 0 #8a1010}
+.dock .big[hidden]{display:block!important;visibility:hidden}
+.dock .link{flex:none;width:100%;height:36px;padding:0 4px;font-size:.78rem;border:1px solid var(--line);border-radius:10px;text-decoration:none;background:#0c1630;color:var(--sub);white-space:nowrap}
+.news .g1,.card h2{font-family:var(--disp);font-weight:400}
+.news .g1{color:var(--gold)}.news .jg{color:#7ee8a8;font-weight:900}.news .bad{color:#ff958c}
+.pickov .box{max-width:380px;gap:12px;animation:pop .35s cubic-bezier(.2,1.3,.4,1) both;box-shadow:0 0 0 1px #000,0 0 40px #000,0 0 30px #f6c45344}
+.pickov .pt{font-family:var(--disp);color:var(--gold);font-size:1.3rem;line-height:1.4;text-wrap:balance}
+.pickov .pn{font-size:.9rem;line-height:1.6;color:var(--ink)}
+.pickov .choices{margin:4px 0 0;gap:10px}
+.pickov .choices button{text-align:center;padding:13px 12px;font-size:1.08rem;line-height:1.4}
+.pickov .choices small{margin-top:3px;font-size:.78rem}
+@keyframes pop{from{transform:scale(.86);opacity:0}}
+.choices{display:flex;flex-direction:column;gap:6px;margin-block:6px}
+.choices button{text-align:left;border-color:var(--gold)}.choices small{display:block;font-weight:500;color:var(--sub)}
+.cutin{position:fixed;inset:0;z-index:20;display:flex;align-items:center;pointer-events:none;background:#000a;animation:fade 1.9s forwards}
+.cutin div{width:100%;text-align:center;padding:18px 16px;transform:skewY(-6deg);background:linear-gradient(90deg,#7a0c17,#d4202f,#7a0c17);border-block:5px solid var(--gold);animation:slide .35s ease-out}
+.cutin b{display:block;font-family:var(--disp);font-weight:400;font-size:3.2rem;line-height:1.2;color:#fff3b0;text-shadow:0 5px 0 #000}
+@keyframes slide{from{transform:translateX(-100%) skewY(-6deg)}}
+@keyframes fade{0%,80%{opacity:1}100%{opacity:0;visibility:hidden}}
+.card{background:linear-gradient(160deg,#1b2a4d,#080e1e 60%);border-radius:14px;padding:18px;border:5px solid;border-image:linear-gradient(135deg,#ffe9a0,#9c6c17,#f6d06b,#7d540f,#ffe08a) 1}
+.card h2{font-size:1.9rem;margin:4px 0 12px;text-align:center;line-height:1.35;text-wrap:balance;color:var(--gold);text-shadow:0 4px 0 #000}
+.card .stats{margin-bottom:10px}
+.abil{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:.7rem;font-weight:900;margin-top:8px}
+.abil div{background:#05070d;border:1px solid #333f5c;border-radius:6px;padding:4px 0}
+.abil b{display:block;font-family:var(--num);font-style:italic;font-size:2rem;line-height:1.1}
+h3{margin:14px 0 6px;font-size:.85rem;color:var(--gold);text-align:center;letter-spacing:.15em;border-top:1px solid var(--line);padding-top:10px}
+.wins{list-style:none;margin:0;padding:0;font-size:.85rem;display:flex;flex-direction:column;gap:4px}
+.wins li{display:flex;align-items:center;gap:8px}.wins li>span:nth-child(2){flex:1;min-width:0;font-weight:900}.wins small{color:var(--sub)}
+.badge{font-family:var(--num);font-size:.95rem;width:30px;text-align:center;border-radius:4px;line-height:1.4;color:#fff;flex:none}
+.badge.G1{background:#1f56b5}.badge.G2{background:#c22f3a}.badge.G3{background:#1c8048}
+.sharex{display:block;text-align:center;text-decoration:none;font-weight:900;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;background:linear-gradient(180deg,#1d3159,#111f3d);margin-top:10px}
+.top3 summary{cursor:pointer;font-weight:900;color:var(--gold);list-style:none;text-align:center}
+.top3 summary::-webkit-details-marker{display:none}
+.top3 summary::before{content:"▶ ";font-size:.8em}.top3[open] summary::before{content:"▼ "}
+.top3 ol{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.top3 li{display:flex;align-items:center;gap:10px;background:#05070d;border:1px solid #333f5c;border-radius:8px;padding:8px 10px}
+.top3 .md{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:italic 800 1rem var(--num);color:#1a1200;background:#c9d1e0}
+.top3 li:nth-child(1) .md{background:linear-gradient(180deg,#fff0a8,#d9961f)}.top3 li:nth-child(3) .md{background:linear-gradient(180deg,#f0b27a,#a8642b)}
+.top3 .tx{flex:1;min-width:0;font-size:.85rem;line-height:1.4}.top3 .tx strong{font-weight:900}.top3 .tx small{display:block;color:var(--sub);font-size:.72rem}
+.top3 .rt{flex:none;text-align:right;font:400 1.5rem/1 var(--dot);color:var(--led);text-shadow:0 0 8px #ff9d00aa;font-variant-numeric:tabular-nums}.top3 .rt small{display:block;font:500 .6rem var(--body);color:var(--sub);text-shadow:none}
+.link{background:none;border:0;color:var(--sub);text-decoration:underline;padding:4px;font-weight:500}
+.reel .win{flex-direction:row;gap:5px}
+.reel .rank{font-size:2.5rem}
+.val{font-family:var(--num);font-style:italic;font-weight:800;font-size:1.7rem;line-height:1;filter:drop-shadow(0 2px 0 #000);font-variant-numeric:tabular-nums}
+.abil b{font-size:1.9rem}.abil b i{font-size:1.1rem;margin-left:3px}
+.cmt{margin:-4px 0 12px;font-size:.9rem;font-weight:700;text-wrap:balance}
+.career{margin:10px 0 0;font-size:.95rem;font-weight:700;color:var(--sub)}.career b{color:var(--gold);font-size:1.15rem;font-weight:900;margin-left:4px}
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4px 12px;background:#000;border:3px solid #39435c;border-radius:8px;font-weight:900;font-size:.8rem;color:#d8dde8}
+.total b{font-family:var(--dot);font-weight:400;font-size:1.6rem;line-height:1.2;color:var(--led);text-shadow:0 0 8px #ff9d00aa;font-variant-numeric:tabular-nums;margin-left:auto}
+.total small{color:var(--sub);font-size:.75rem}
+.feverbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 12px;border-radius:8px;border:2px solid #fff0b8;color:#2a1700;font-weight:900;font-size:.82rem;background:linear-gradient(90deg,#ffe9a0,#f6c453,#ffe9a0,#f6c453);background-size:200% 100%;animation:shine 1.6s linear infinite}
+.feverbar b{font-family:var(--disp);font-weight:400;letter-spacing:.08em;font-size:1rem}
+@keyframes shine{to{background-position:-200% 0}}
+body.fever::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 80% 40% at 50% 0,#ffd23f55,transparent 70%),radial-gradient(ellipse 70% 30% at 50% 100%,#c77dff55,transparent 70%);animation:glow 1.4s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.5}to{opacity:1}}
+body.fever .cabinet{background:linear-gradient(135deg,#ff5d5d,#ffd23f,#52e07a,#4db8ff,#c77dff,#ff5d5d);background-size:300% 300%;animation:rainbow 2.5s linear infinite;box-shadow:0 0 30px #ffd23faa,0 8px 24px #000a}
+@keyframes rainbow{to{background-position:300% 300%}}
+.news .fv{color:#ffd86b;font-weight:900}
+.cutin.fv{animation-duration:2.6s}.cutin.fv div{background:linear-gradient(90deg,#3b1269,#c2185b,#f6a21f,#c2185b,#3b1269)}.cutin.fv b{font-size:2.6rem}
+.badge.fv{background:#b8860b;width:auto;padding:0 6px;font-family:var(--body);font-weight:900;font-size:.75rem}
+.wins.cp{flex-direction:row;flex-wrap:wrap;gap:4px}
+.wins.cp li{gap:4px;padding:2px 7px 2px 2px;font-size:.75rem;line-height:1.4;background:#05070d;border:1px solid #333f5c;border-radius:6px}
+.wins.cp li>span:nth-child(2){flex:none;white-space:nowrap}
+.wins.cp .badge{width:26px;font-size:.8rem}
+.wins.cp small{font-size:.65rem;white-space:nowrap}
+.yw{display:flex;gap:4px;margin-top:6px}
+.ya{position:relative;width:28px;height:98px;flex:none}
+.ya span{position:absolute;right:0;transform:translateY(50%);font:italic 800 .75rem/1 var(--num);color:var(--sub)}
+.yr{position:relative;flex:1;min-width:0;height:98px;display:flex;align-items:flex-end;gap:2px}
+.yg{position:absolute;left:0;right:0;height:1px;background:#2b3d66;pointer-events:none}
+.yc{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.yc i{display:block;width:100%;background:linear-gradient(180deg,#4be08c,#0f5c34);border-radius:2px 2px 0 0}
+.yc.g i{background:linear-gradient(180deg,#fff0a8,#d9961f)}
+.yc b{font:italic 800 .75rem var(--num);color:var(--led);height:14px;line-height:14px;white-space:nowrap}
+.yc small{font-size:.6rem;color:var(--sub);height:14px;line-height:14px;white-space:nowrap}
+.shot{position:fixed;inset:0;z-index:30;background:#000d;display:flex;flex-direction:column;align-items:center;gap:10px;overflow:auto;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.shot img{max-width:min(100%,460px);height:auto;border-radius:8px;-webkit-touch-callout:default;user-select:auto}
+.shot p{text-align:center;font-weight:900}
+.reel.evt{border-color:#7fe9ff;animation:evp .45s ease-in-out 6 alternate}
+@keyframes evp{from{box-shadow:0 0 0 #7fe9ff00}to{box-shadow:0 0 16px 3px #7fe9ffcc,0 0 32px #e0309a99}}
+.evl{position:absolute;top:3px;left:4px;font:italic 800 .65rem var(--num);color:#fff;background:linear-gradient(90deg,#1593c4,#e0309a);padding:0 5px;border-radius:3px;letter-spacing:.05em;animation:blink .35s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+.news .ev{color:#7fe9ff;font-weight:900}
+.cutin.ev{animation-duration:2.6s}.cutin.ev div{background:linear-gradient(90deg,#0b3d6b,#1593c4,#e0309a,#1593c4,#0b3d6b);background-size:200% 100%}
+.cutin.ev b{font-size:2.6rem;color:#fff;text-shadow:0 5px 0 #000,0 0 20px #7fe9ff}
+.cutin.ev em{display:block;font-style:normal;font-family:var(--disp);font-size:1.45rem;line-height:1.3;color:#ffe9a0;text-shadow:0 3px 0 #000}
+.cutin.ev span{display:block;font-weight:900;font-size:.9rem;color:#fff;margin-top:2px}
+.cutin.ev strong{display:inline-block;margin-top:8px;padding:2px 18px;border-radius:99px;background:#fff;color:#b3126e;font-family:var(--disp);font-weight:400;font-size:1.5rem;transform:skewX(-8deg);box-shadow:0 4px 0 #000}
+.cutin.ev.big b{font-size:3rem;animation:shake .12s linear infinite}
+@keyframes shake{25%{transform:translate(2px,-2px)}75%{transform:translate(-2px,2px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.cutin{display:none}}
+</style>
+<main id="app"></main>
+<script>
+/*ENGINE*/
+const AB=["逃げ・先行","差し・追込","勝負勘","相馬眼","フィジカル","メンタル","営業力","運"];
+const [NIGE,SASHI,KAN,SOMA,PHY,MEN,EIGYO,UN]=[0,1,2,3,4,5,6,7];
+const RANKS="GFEDCBAS",TH=[0,30,40,50,60,70,80,90];
+const sum=s=>s.v.reduce((a,b)=>a+b,0);
+const rank=v=>{let i=0;while(i<7&&v>=TH[i+1])i++;return RANKS[i]};
+const rnd=Math.random, ri=(a,b)=>a+Math.floor(rnd()*(b-a+1)), pick=a=>a[Math.floor(rnd()*a.length)], chance=p=>rnd()<p;
+const weighted=l=>{let r=rnd()*l.reduce((s,x)=>s+x[1],0);for(const x of l){r-=x[1];if(r<0)return x}return l[0]};
+const TALENT=[["凡人",45,.8],["努力家",30,1],["センス◎",18,1.18],["天才",7,1.45]];
+const BODY=[["太りやすい",25,31],["普通",55,35],["軽量体質",15,38],["鉄人",5,43]];
+const HOME=[["一般家庭",68],["牧場の子",15],["厩舎の子",12],["騎手の子",5]];
+const G1R=["日本ダービー","有馬記念","ジャパンカップ","天皇賞（秋）","天皇賞（春）","皐月賞","菊花賞","宝塚記念","桜花賞","安田記念","スプリンターズS","オークス","秋華賞","エリザベス女王杯","ヴィクトリアマイル","NHKマイルC","高松宮記念","マイルCS","フェブラリーS","チャンピオンズC","大阪杯","朝日杯FS","ホープフルS","阪神JF"];
+const G23R=[["札幌記念","G2"],["毎日王冠","G2"],["京都大賞典","G2"],["弥生賞","G2"],["金鯱賞","G2"],["セントライト記念","G2"],["函館記念","G3"],["小倉記念","G3"],["中京記念","G3"],["新潟記念","G3"],["日経賞","G2"],["阪神大賞典","G2"],["京王杯スプリングC","G2"],["青葉賞","G2"],["目黒記念","G2"],["京都記念","G2"],["中山記念","G2"],["スプリングS","G2"],["ローズS","G2"],["オールカマー","G2"],["神戸新聞杯","G2"],["スワンS","G2"],["アルゼンチン共和国杯","G2"],["日経新春杯","G2"],["アメリカJCC","G2"],["府中牝馬S","G2"],["セントウルS","G2"],["東海S","G2"],["東京新聞杯","G3"],["共同通信杯","G3"],["中山金杯","G3"],["京都金杯","G3"],["シルクロードS","G3"],["小倉大賞典","G3"],["福島記念","G3"],["七夕賞","G3"],["関屋記念","G3"],["エプソムC","G3"],["新潟大賞典","G3"],["阪神牝馬S","G3"],["中日新聞杯","G3"],["愛知杯","G3"],["北九州記念","G3"],["CBC賞","G3"],["ラジオNIKKEI賞","G3"],["京成杯AH","G3"],["札幌2歳S","G3"],["京都2歳S","G3"],["福島牝馬S","G3"],["ダイヤモンドS","G3"],["マーチS","G3"],["函館スプリントS","G3"]];
+function record(s,race,grade){s.races.push({race,grade,age:s.age})}
+const freshG1=s=>{const c=G1R.filter(n=>!s.races.some(x=>x.race===n&&x.age===s.age)&&!(n==="日本ダービー"&&s.races.some(x=>x.race===n))),w=c.map(n=>n==="日本ダービー"?.25:1);let r=rnd()*w.reduce((a,b)=>a+b,0);for(let i=0;i<c.length;i++){r-=w[i];if(r<0)return c[i]}return c[0]};
+const HORSE=["ヴァーミリオンレイ","シルバーテンペスト","ブラックラグーン","ストームブリンガー","ノクターンエッジ","ルナティックロード","ファントムクロス","アイアンハート","クリムゾンウイング","ブレイズオブグローリー","サンダーボルテックス","ミッドナイトサーガ","エクリプスレイン","オーロラゲート","ヴォルカニックゼロ","シャドウオブドーン","スカーレットナイト","ダークホライズン","レヴォルトロード","アルテミスバレット","ヴェロシティクラウン","ストライクフォース","ゼニスオブナイト","エンバーソード","テンペストガイスト","ハイペリオンレイド","ゲイルフォースワン","クォーツアサルト","ヴァルキリーブレイド","ガイアストライカー","ネメシスフレア","オブシディアンキング","カオスブリンガー","スターライトエッジ","レッドゼファー","ブリザードクロウ","アークライトセイバー","グラビトンロード","エターナルフレイム","ヴァンガードオブゼロ","ダイヤモンドレイヴン","ソニックペルセウス","ドラグーンクレスト","イグニスフェイト","ホーリーテンペスト","ヴィクトリーロアー","ナイトメアクラウン","ライトニングアーク","レクイエムゲイル","フェニックスドライブ","ゴッドスピードレイ","クロノスバースト","ミストラルクロス","アビスウォーカー","エンペラーズソード","バーニングゼロワン","ストームライダーレオ","オルタナティブキング","セラフィムブレイク","ジェットブラックオン"];
+const MEIBA=["ミカヅキノキセキ","ゴールデンアルバ","ユメノツヅキ","シロガネノカゼ","アカツキレジェンド","ツバサノオウ","ヤマトノホマレ","ハヤテノキセキ","ライメイノハテ","コウテイノマイ","ギンガテツドウ","ホウオウノヒカリ","リュウセイグン","アマノガワオー","セイランノチカイ","クレナイノジンギ","ツルギノミヤコ","ソラヲカケルキミ","ヨルノテイオー","ハクギンノカンムリ","シンリョクノカミ","ムサシノフウジン","ヒノデノランブ","アラシヲヨブオトコ","ツバキヒメノマイ","ゲッコウノセンシ","カミナリモンスター","オウゴンノシュンビン","ミライヘノテンカ","ジョウオウノイクサ","ソウテンノハオウ","キョウゲツノツルギ","バンリノチョウテイ","アカツキノセイハ","テンカムソウ","ゴウカノホムラ","レイメイノキシ","シンクノカンムリ","コクオウノイカヅチ","ハクヨウノオウジ","セイメイノダイチ","フウリンカザン","ゲンジノホシ","ヒリュウノゴトク","ムゲンノカナタ","ライオウノマイ","アサヒノセイジャ","ショウリノメガミ","セキトバノマボロシ","テンロウノツルギ","ギンセカイノオウ","ホクトノチカイ","ダイカイノコドウ","ヤタガラスノツバサ","ミカゲノセイハ","シュラノミチ","アマテラスノカゼ","オウカノチカイ","ゼッコウノハナ","レジェンドオブドーン"];
+// イベント：[能力, 見出し, 説明, p=騎手時代のみ/s=競馬学校のみ/b=両方]
+const EV=[
+[EIGYO,"インタビューが話題に！","レース後の一言がSNSで大バズり。騎乗依頼が殺到した","p"],
+[EIGYO,"テレビ番組にゲスト出演","お茶の間の人気者に。馬主の目にも留まった","p"],
+[EIGYO,"馬主パーティーで大物に気に入られた","握手の力加減が絶妙だったらしい","p"],
+[EIGYO,"実習先で名前を覚えてもらえた","「あの子、根性あるな」と調教師が噂した","s"],
+[NIGE,"伝説の逃げ名人から直接指導","ハナを切るタイミングの極意を授かった","b"],
+[NIGE,"逃げ切り圧勝が語り草に","最後まで誰にも踏ませない。観客総立ち","p"],
+[NIGE,"模擬レースで逃げ切り","教官が思わず立ち上がった","s"],
+[SASHI,"大外一気で観客総立ち","直線だけで7頭をまとめて差し切った","p"],
+[SASHI,"追い込み名人に弟子入り","末脚を溜める“間”を体で覚えた","b"],
+[KAN,"勝負どころの嗅覚が目覚めた","「ここだ！」と体が先に動いた","b"],
+[KAN,"名手と同乗検討会","ビデオ検討で仕掛けのコツが見えた","b"],
+[SOMA,"名調教師の目利きを間近で学ぶ","馬の歩き方ひとつで素質が見えてきた","b"],
+[SOMA,"セレクトセールで鋭い目利き","後に走る一頭を言い当てた","p"],
+[SOMA,"馬術の授業で馬と心が通じた","暴れ馬が急におとなしくなった","s"],
+[PHY,"地獄の合宿で肉体改造","体幹が見違えるほど安定した","b"],
+[PHY,"食事メニューが体に合った","減量が楽になり、体が軽い","p"],
+[PHY,"木馬トレで開眼","どんなに揺れても腰が浮かなくなった","s"],
+[MEN,"瞑想とルーティンで心が整う","どんな大舞台でも心拍が乱れない","b"],
+[MEN,"大観衆の声援を力に変えた","ブーイングさえ追い風に聞こえる","p"],
+[MEN,"落馬の恐怖を乗り越えた","もう一度、鞍上へ。目つきが変わった","b"],
+[UN,"神社のおみくじが大吉","なぜか運が向いてきた","b"],
+[UN,"四つ葉のクローバー発見","幸運の予感しかしない","b"],
+[UN,"初詣で引いた絵馬が当たりだった","今年はツキが違う","p"]
+];
+function pickEvent(s,school){
+  if(!chance(school?.3:.32))return null;
+  const c=EV.filter(e=>(e[3]==="b"||e[3]===(school?"s":"p"))&&s.v[e[0]]<96);
+  if(!c.length)return null;
+  const e=pick(c),big=chance(.15);
+  return{i:e[0],title:e[1],text:e[2],amt:big?ri(9,12):ri(4,7),big};
+}
+function born(){
+  const s={talent:weighted(TALENT),body:weighted(BODY),home:weighted(HOME)[0],age:15,v:AB.map(()=>ri(0,8)),
+    half:0,free:0,freeAge:ri(25,30),wins:0,g1:0,g23:0,races:[],money:0,best:0,done:{},injury:0,over:false,guts:0,missed:0,went:0,first:0,top:AB.map(()=>0),center:"",crowns:0,derby:false,bonusG1:0,fever:0,zens:[],zenG1:0,gradeUp:1,injUp:0,meetAge:-99,feverN:0,feverEnd:0,feverG1:0,feverKind:"",feverHorse:"",feverJust:0,feverNow:0,fevers:[],yearly:[]};
+  const add=(i,n)=>s.v[i]+=n;
+  if(s.talent[0]==="天才"){add(NIGE,10);add(SASHI,10)}
+  if(s.home==="牧場の子")add(SOMA,16);
+  if(s.home==="厩舎の子")add(EIGYO,14);
+  if(s.home==="騎手の子"){add(EIGYO,18);add(NIGE,8);add(SASHI,8)}
+  return s;
+}
+function gainRoll(m){
+  const t=weighted([[0,16],[1,36],[3,29],[5,13],[8,5],[13,1]])[0];
+  const g=t===0?0:t+ri(0,t>=8?3:1);
+  const x=g*m; return Math.floor(x)+(chance(x%1)?1:0);
+}
+function nextChoice(s){
+  const d=s.done;
+  if(s.age===18&&!d.center){d.center=1;return{title:"デビュー！ どちらに所属する？",opts:[
+    ["美浦（関東）","首都圏の華やかな舞台が地元。人脈が広がり、騎乗依頼が増える",s=>{s.center="美浦";s.v[EIGYO]+=8;return"美浦所属でデビュー。"}],
+    ["栗東（関西）","切磋琢磨の環境で腕が磨かれ、大舞台での勝負強さが増す",s=>{s.center="栗東";s.v[NIGE]+=3;s.v[SASHI]+=3;s.v[MEN]+=3;s.bonusG1+=.15;return"栗東所属でデビュー。"}]]}}
+  if(s.age===23&&!d.abroad){d.abroad=1;return{title:"海外遠征の誘いが来た",opts:[
+    ["海を渡る","腕とメンタルが上がる。今年の勝ち星は減る",s=>{[NIGE,SASHI,KAN,MEN].forEach(i=>s.v[i]+=6);s.v[EIGYO]-=5;s.away=1;s.went=1;return"単身で海外へ。言葉より先に追い方を覚えた。"}],
+    ["日本に残る","地道に関係を作って営業力アップ",s=>{s.v[EIGYO]+=9;return"毎朝の調教に顔を出し、信頼を積んだ。"}]]}}
+  if(s.age===s.freeAge&&!d.free){d.free=1;return{title:"フリーになる？",opts:[
+    ["フリーになる","勝負の道。伸びる年は大きく伸びるが、伸びない年も増える",s=>{s.free=1;return"フリー宣言！ ここからは腕一本で勝負だ。"}],
+    ["厩舎所属を続ける","今までどおり、堅実に力をつける",s=>"師匠のもとに残ることにした。"]]}}
+  if(!d.fate&&!s.derby&&s.wins>=32&&s.age>=20&&s.age<=32&&(chance(.008+s.v[UN]/2400)||s.age===32&&chance(.04))){d.fate=1;
+    const a=pick(HORSE),b=pick(HORSE.filter(x=>x!==a)),aGood=chance(.5);
+    const see=chance(.5+Math.min(s.v[SOMA],90)/190)?aGood:!aGood;
+    const hint=see?`${a}の背中に、ただならぬものを感じる`:`${b}の歩き方が、妙に気になる`;
+    const ride=good=>s=>{const n=good?a===b?a:(aGood?a:b):(aGood?b:a);
+      if(good&&!chance(.55+Math.min(s.v[MEN],100)/250)){s.wins+=2;s.money+=.4;s.v[MEN]-=3;return`${n}で挑んだダービーは惜しくも2着。あと一歩、届かなかった。`}
+      if(good){const g=1+(chance(s.v[MEN]/100)?1:0)+(chance((s.v[NIGE]+s.v[SASHI])/220)?1:0);s.g1+=g;s.first=s.first||s.age;s.wins+=g+3;s.money+=g*2;s.v[EIGYO]+=10;
+        (g===3?["皐月賞","日本ダービー","菊花賞"]:["日本ダービー"]).forEach(x=>record(s,x,"G1"));
+        if(g===2)record(s,freshG1(s),"G1");
+        if(g===3){s.crowns=1;s.derby=true;return`${n}でクラシック三冠達成！！ 競馬場が揺れた。`}
+        s.derby=true;return`${n}で日本ダービー制覇！${g>1?"さらにもう1つG1を勝った。":""}`}
+      s.v[MEN]-=6;s.missed=1;return`断った${n}がダービーを勝った。テレビの前で固まった。`};
+    return{title:"ダービー級の依頼が2つ重なった",note:`直感：${hint}`,opts:[
+      [a,"こちらに乗る",ride(aGood)],[b,"こちらに乗る",ride(!aGood)]]}}
+  if(s.feverN<2&&s.age>=20&&s.age<=40&&s.age-s.meetAge>=6&&chance(.03+Math.min(s.v[EIGYO],100)/1200+Math.min(s.v[SOMA],100)/1400+Math.min(s.v[UN],100)/1500)){
+    const pool0=MEIBA.filter(x=>!s.fevers.some(e=>e.name===x)),pool=pool0.length>=2?pool0:MEIBA,a=pick(pool),b=pick(pool.filter(x=>x!==a));
+    /* 大当たりイベント：以後ずっと重賞を勝つ確率が上がる（出会った年はさらに上乗せ） */
+    const meet=(nm,kind)=>s=>{s.feverN++;s.feverKind=kind;s.feverHorse=nm;s.feverJust=1;s.meetAge=s.age;s.fevers.push({name:nm,kind,age:s.age,g1:0,gr:0,wins:0});s.v[EIGYO]+=6;
+      s.gradeUp*=kind==="monster"?1.6:1.4;if(kind==="monster")s.injUp+=.04;
+      return kind==="monster"?`${nm}と出会った。誰も乗りこなせなかった暴れ馬が、手綱を握った瞬間だけ静かになった。`:`${nm}と出会った。この馬となら、どこまでも行ける気がした。`};
+    return{title:"優駿との出会い",note:"厩舎の奥で、2頭の馬と目が合った。どちらかが人生を変える一頭になる。",opts:[
+      [a,"気性難の怪物。重賞を勝つ確率が大きく上がる。代わりにケガもしやすくなる",meet(a,"monster")],
+      [b,"王道を行く優等生。重賞を勝つ確率が安定して上がる",meet(b,"royal")]]}}
+  if(s.age===31&&!d.diet){d.diet=1;return{title:"減量がきつくなってきた",opts:[
+    ["サウナにこもって絞る","大舞台の依頼は守れる。体への負担は大きい",s=>{s.bonusG1+=.2;s.v[EIGYO]+=5;s.v[PHY]-=12;return"執念で斤量を守った。"}],
+    ["無理せず体を作り直す","フィジカル回復。依頼は少し減る",s=>{s.v[PHY]+=8;s.v[EIGYO]-=6;return"肉体改造に成功。体が軽い。"}]]}}
+  return null;
+}
+/* 全盛期：何歳でも入りうる（50代でも）。1回の人生で最大3回。能力が高いほど入りやすく、期間も2〜5年のうち長くなりやすい */
+const ZEN_X=s=>Math.max(0,Math.min(1,(sum(s)-220)/340));
+const ZEN_P=s=>(.05+.22*ZEN_X(s))*Math.pow(.6,s.zens.length);
+const ZEN_YRS=s=>2; /* 最低2年は保証。3年目以降は毎年ZEN_KEEPの確率で続く（最大5年） */
+const ZEN_KEEP=s=>.35+.5*ZEN_X(s); /* 能力が平均的なら約60%、高いほど上がり（最大85%）、低いほど下がる（最小35%） */
+function poisson(l,max){let k=0,p=Math.exp(-l),c=p,r=rnd();while(r>c&&k<max){k++;p*=l/k;c+=p}return k}
+function year(s){
+  const school=s.age<18, m=s.talent[2]*(school?.95:s.age<30?.7:s.age<38?.4:.2);
+  const before=s.v.slice(), news=[];
+  const peak=s.body[2];
+  /* 全盛期（フィーバータイム）：最大3回。2〜5年間、伸びも勝ち星も重賞もG1も大きく上がる */
+  let zenStart=0;
+  if(!school&&!s.fever&&s.zens.length<3&&s.age>=22&&s.age-s.feverEnd>=2&&chance(ZEN_P(s))){s.fever=ZEN_YRS(s);s.zens.push({age:s.age,yrs:s.fever,n:0,g1:0,gr:0,wins:0});zenStart=s.zens.length}
+  const fv=s.fever>0&&!school,ft={lam:2.1,base:.15,win:1.5,inj:0,gain:1.4},up=s.gradeUp,jp=s.meetAge===s.age&&!school;s.feverNow=fv?1:0;
+  AB.forEach((_,i)=>{const base=(i===UN?.6:m)*.85; /* イベントで能力が伸びる分、通常の伸びを少し抑えてバランスを維持 */
+    let g=!s.free?gainRoll(base):chance(.3)?0:gainRoll(base*2.3);
+    if(i===EIGYO&&school)g=Math.floor(g/3);
+    if(school)g=Math.ceil(g/2);
+    if(fv&&g>0)g=Math.ceil(g*ft.gain);
+    if(i===PHY&&s.age>peak)g=s.v[PHY]>=70?-ri(0,2):-ri(1,5); /* 体を作れている名手は衰えが緩やか */
+    else if((i===NIGE||i===SASHI)&&s.age>peak+4&&chance(s.v[i]>=70?.3:.6))g=-ri(1,3);
+    if(g>0&&s.v[i]>=80){const x=g*.3;g=Math.floor(x)+(chance(x%1)?1:0)} /* A(80)以上は上がりにくい */
+    s.v[i]+=g});
+  if(zenStart===3&&chance(.5))s.legend=1;
+  const ev=pickEvent(s,school);if(ev&&s.v[ev.i]>=80)ev.amt=Math.max(1,Math.round(ev.amt*.3));if(ev)s.v[ev.i]+=ev.amt;
+  if(school){
+    if(chance(.002)){s.expelled=1;s.over=true} /* 競馬学校：超低確率で退学（ゲームオーバー） */
+    news.push(["",pick(["落ちた回数だけ、受け身がうまくなった。","朝4時起きにも慣れてきた。","木馬の上で寝落ちして怒られた。","同期に模擬レースで負けて、夜まで追う練習をした。","厩舎実習で、馬に帽子を食べられた。","体重測定の前日は、水の量まで気にした。","模擬レースで初めて先頭でゴールした。","教官に「手綱が硬い」と言われ続けた。"])]);
+  }else{
+    const v=i=>Math.max(0,Math.min(s.v[i],100));
+    let f=1,off=0; /* off：怪我・騎乗停止・海外遠征の年は0勝もありうる */
+    if(chance(.09-v(UN)/1600+(s.age>peak?.03:0)+s.injUp)){const bad=chance(.2);f*=bad?.2:.55;off=1;s.injury++;s.v[PHY]-=bad?14:6;
+      news.push(["bad",bad?"落馬で大ケガ。長い休養に入った。":"落馬で負傷。数か月の離脱。"]);}
+    if(chance(.05)){f*=.85;off=1;news.push(["bad","斜行で騎乗停止。反省文を書いた。"])}
+    if(chance(.07)&&v(MEN)<50){f*=.6;s.v[MEN]+=5;news.push(["bad","スランプ。勝ち方を忘れた。"])}
+    if(chance(.07)){s.guts++;s.v[EIGYO]-=5;news.push(["bad","早すぎたガッツポーズ。ゴール寸前でハナ差差された。"])}
+    if(chance(.05)&&v(SOMA)<45){s.v[EIGYO]-=3;news.push(["bad","降りた馬が、次のレースで圧勝した。"])}
+    if(chance(.05)&&v(EIGYO)>35){s.v[EIGYO]+=6;news.push(["","大物馬主に気に入られた。"])}
+    if(s.away){f*=.4;off=1;s.away=0}
+    const skill=(Math.max(v(NIGE),v(SASHI))*1.4+Math.min(v(NIGE),v(SASHI))*.6+v(KAN)+v(PHY)+v(MEN)*.6)/4.6;
+    const horses=v(EIGYO)*.7+v(SOMA)*.3;
+    let exp=Math.pow(skill/60,2)*Math.pow((horses+12)/60,1.4)*14*f*(s.age<21?.75:1)*(s.wins<30?2.5:s.wins<50?1.8:1); exp=exp>30?30+(exp-30)*.45:exp;exp=exp>40?40+(exp-40)*5:exp;exp=exp>70?70+(exp-70)*.12:exp; /* 新人の減量特典：通算30勝未満・50勝未満は勝ちやすい。年間の勝ち星の伸びすぎを抑える */
+    /* 天才型：1年目の能力合計が155を超えるほど最低保証が跳ね上がり、185以上で80勝以上 */
+    const gen=s.yearly.length===0?Math.max(Math.round(Math.max(0,Math.min(1,(sum(s)-145)/30))*ri(5,33)),Math.round(Math.pow(Math.max(0,Math.min(1,(sum(s)-155)/30)),2)*ri(70,85))):0; /* 145超えで5〜33勝の上乗せ（有望株）、155超えから天才型 */
+    let w=Math.max(off?0:Math.max(ri(4,6),(s.age>=38&&(s.lastWins||0)>=100?Math.min(Math.ceil(.7*s.lastWins),100):Math.ceil(.4*(s.lastWins||0))),s.wins<30?ri(10,16)+gen:0),Math.round(exp*(fv?ft.win:1)*(.7+rnd()*.6)+v(UN)/30*rnd()))+(fv?ri(3,7):0);
+    if(s.legend&&!off)w=Math.round(w*1.8); /* 伝説の騎手：全盛期を3回迎えた騎手のうち半数は、以後の勝ち星がさらに伸びる */
+    let lam=Math.pow(skill/65,3)*Math.pow(horses/62,2.2)*(.6+v(MEN)/130+v(UN)/400+s.bonusG1)*.18*f;
+    if(fv)lam=Math.min(lam*ft.lam+ft.base,2.5);
+    if(up>1)lam=Math.min(lam*up*(jp?1.6:1)+(jp?.2*f:0),2.5); /* 優駿との出会い */
+    /* 通算勝利が少ないうちは重賞を勝ちにくい（勝ち星が増えるほど依頼が増え、重賞に届きやすくなる） */
+    let g=s.wins+w>=32?Math.min(poisson(.5*lam*Math.pow(Math.min(1,(s.wins+w)/500),2),6),w):0;
+    const had=graded(s);
+    const n=Math.min(poisson(w*Math.pow((horses+10)/70,2)*(.025+v(KAN)/4000)*.65*.5*Math.pow(Math.min(1,(s.wins+w)/300),2)*up*(jp?1.6:1),20)+((fv||jp)&&chance(.6*Math.min(1,(s.wins+w)/200))?1:0),w-g);
+    let capNews="";s.g23+=n;s.money+=n*.35;
+    s.wins+=w;s.g1+=g;if(g)s.first=s.first||s.age;s.money+=w*.16+g*1.8;s.best=Math.max(s.best,w);s.lastWins=w;s.yearly.push({age:s.age,w,g});if(fv){const z=s.zens.at(-1);z.n++;z.g1+=g;z.gr+=n;z.wins+=w;s.zenG1+=g}if(s.fevers.length){const e=s.fevers.at(-1);if(!e.done){const rw=30-e.wins,aw=Math.min(w,rw),rg=20-e.g1-e.gr,ag=Math.min(g,rg,aw),an=Math.min(n,rg-ag,aw-ag);e.g1+=ag;e.gr+=an;e.wins+=aw;s.feverG1+=ag;
+      if(e.wins>=30||e.g1+e.gr>=20){e.done=1;s.gradeUp/=e.kind==="monster"?1.6:1.4;if(e.kind==="monster")s.injUp=Math.max(0,s.injUp-.04);capNews=`${e.name}が現役を退いた。コンビで${e.wins}勝、重賞${e.g1+e.gr}勝を挙げた。`}}} /* 1頭の馬は最大30勝・重賞は最大20勝：到達したら引退し、大当たりの効果も消える */
+    for(let k=0;k<g;k++){
+      const sharp=v(KAN)>=55&&chance(.4), race=freshG1(s);record(s,race,"G1");
+      if(race==="日本ダービー")s.derby=true;
+      const how=fv&&chance(.5)?"全盛期の勢いで":s.fevers.length&&!s.fevers.at(-1).done&&chance(.4)?`${s.feverHorse}とのコンビで`:sharp?"絶妙な仕掛けで":v(NIGE)>v(SASHI)?"鮮やかな逃げ切りで":"大外一気の末脚で";
+      if(k<2)news.unshift(["g1",`${how}${race}を制覇！`]);
+    }
+    if(g>2)news.splice(2,0,["g1",`今年はG1を${g}勝！`]);
+    if(n){const pool=G23R.slice(),got=[];while(got.length<n&&pool.length)got.push(pool.splice(Math.floor(rnd()*pool.length),1)[0]);
+      got.forEach(x=>record(s,x[0],x[1]));const race=got[0][0];
+      news.splice(Math.min(g,2),0,["jg",!had?`${race}で重賞初制覇！`:n>1?`${race}など重賞を${n}勝！`:`${race}を勝った！ 重賞制覇。`]);}
+    if(capNews)news.push(["fv",capNews]);
+    news.push(["",`今年は ${w}勝。${w>=130?"リーディング争いの主役だ。":w>=60?"一流の仲間入り。":w>=20?"着実に勝ち星を重ねた。":w>0?"一つの勝ちが重い。":"勝てない一年だった。"}`]);
+    if(fv){s.fever--;
+      if(!s.fever&&s.zens.at(-1).n>=2&&s.zens.at(-1).n<5&&chance(ZEN_KEEP(s)))s.fever=1;
+      if(!s.fever){s.feverEnd=s.age;const z=s.zens.at(-1);news.unshift(["fv",`全盛期が終わった。${z.n}年間で${z.wins}勝、重賞${z.g1+z.gr}勝（G1 ${z.g1}勝）。`])}}
+    if(zenStart)news.unshift(["fv",`${zenStart>1?zenStart+"度目の":""}全盛期に突入！ 少なくとも2年間は、走れば勝つ。`]);
+    let quit=0;
+    if(s.age>=32){const f=g>0?.1:w>=100?.1:w>=60?.2:w>=30?.45:w>=15?.75:1;quit=((s.age-31)*.019+(s.age>peak?.06:0))*f*(s.age>=40&&w>=100?.3:1)+(w<10?.12:0)}
+    else if(s.age>=23&&w<6)quit=.05;
+    const keep=w>0&&(w>=s.best||w>=Math.max(30,Math.ceil(s.best*.4))); /* キャリアハイの年は常に、キャリアハイの4割以上（かつ30勝以上）の年も、定年（60歳）以外では引退しない */
+    if(s.age>=60||(!keep&&((s.age>=50&&w<30&&!g)||(!s.fever&&chance(quit)))))s.over=true;
+  }
+  s.v=s.v.map(x=>Math.max(0,Math.min(100,x)));
+  s.top=s.top.map((x,i)=>Math.max(x,s.v[i]));
+  if(!school&&chance(.0005-Math.max(0,Math.min(s.v[UN],100))*.0000029)){s.dead=1;s.over=true} /* 落馬死亡事故：引退までの通算で約0.5〜1%。左右するのは運だけ（運0で年0.05%、運100で年0.02%） */
+  if(s.expelled)news.splice(0,news.length,["bad","素行不良が重なり、退学処分となった。夢は、ここで途切れた。"]);
+  if(s.dead)news.unshift(["bad","レース中の落馬事故で、帰らぬ人となった。"]);
+  if(ev)news.unshift(["ev",`${ev.title}（${AB[ev.i]}+${ev.amt}）`]);
+  const res={age:s.age,news,event:ev,zen:zenStart,gain:s.v.map((x,i)=>x-Math.min(100,before[i]))};
+  if(school&&!s.half)s.half=1;else{s.half=0;s.age++}
+  return res;
+}
+const graded=s=>s.g1+s.g23;
+const score=s=>s.wins+s.g1*80+s.g23*15;
+function rival(){const s=born();while(!s.over){const c=nextChoice(s);if(c)pick(c.opts)[2](s);year(s)}return score(s)}
+// [称号, 条件, 重み, 確定フラグ]  確定は条件を満たせば必ずその称号。それ以外は当てはまる称号から重み付き抽選（珍しい称号ほど重み大）
+const TITLES=[
+  ["退学処分",s=>s.expelled,1,1],
+  ["ターフに散った騎手",s=>s.dead,1,1],
+  ["競馬界の生ける伝説",s=>s.g1>=25||s.wins>=3500,1,1],
+  ["三冠ジョッキー",s=>s.crowns,1,1],
+  ["名馬との巡り合い",s=>s.feverG1>=4,24],
+  ["全盛期を謳歌した男",s=>s.zens.some(z=>z.g1>=2||z.g1+z.gr>=7),45],
+  ["三度の黄金期",s=>s.zens.length>=3&&s.g1>=1,60],
+  ["黄金の数年間",s=>s.zens.some(z=>z.wins>=130),35],
+  ["全盛期に咲けなかった男",s=>s.zens.length&&!s.g1&&s.wins>=150,6],
+  ["大舞台の鬼",s=>s.g1>=10,40],
+  ["リーディングジョッキー",s=>s.best>=130,20],
+  ["遅咲きの大器",s=>s.first>=38,22],
+  ["彗星のごとく",s=>s.g1&&s.first&&s.first<=27,10],
+  ["逃げの芸術家",s=>s.g1>=2&&s.top[NIGE]>=70&&s.top[NIGE]>s.top[SASHI],16],
+  ["直線一気の仕事人",s=>s.g1>=2&&s.top[SASHI]>=70,16],
+  ["G1の常連",s=>s.g1>=3,8],
+  ["幻のダービージョッキー",s=>s.missed&&!s.g1,40],
+  ["恵まれた騎手生活",s=>s.feverN&&!s.g1&&s.wins>=100,8],
+  ["ダービージョッキー",s=>s.g1&&s.derby,24],
+  ["一瞬の輝きをつかんだ男",s=>s.g1,3],
+  ["無冠の名手",s=>!s.g1&&s.wins>=400,24],
+  ["営業の天才",s=>s.top[EIGYO]>=70,8],
+  ["重賞ハンター",s=>graded(s)>=10,3],
+  ["ガッツポーズが早すぎた男",s=>s.guts>=3,8],
+  ["強運だけで生き残った男",s=>s.top[UN]>=45&&s.age>=34&&s.wins<150,40],
+  ["不死身の鉄人",s=>s.age>=45,6],
+  ["不屈の七転び八起き",s=>s.injury>=3,5],
+  ["ローカルの帝王",s=>s.wins>=250,2],
+  ["海を渡った苦労人",s=>s.went&&s.wins>=60,3],
+  ["相馬眼だけは一流",s=>s.top[SOMA]>=42,2],
+  ["幻の初勝利",s=>s.wins<15,14],
+  ["ゴールデンルーキー",s=>s.yearly[0]&&s.yearly[0].w>=50,12],
+  ["怪物を乗りこなした男",s=>s.fevers.some(f=>f.kind==="monster")&&s.feverG1>=1,14],
+  ["名馬に愛された男",s=>s.feverN>=2,6],
+  ["鉄の肉体",s=>s.top[PHY]>=70,14],
+  ["勝負勘は天下一品",s=>s.top[KAN]>=70,3],
+  ["年間100勝ジョッキー",s=>s.best>=100,12],
+  ["円熟の職人芸",s=>s.yearly.some(y=>y.age>=38&&y.w>=40),5],
+  ["億万長者ジョッキー",s=>s.money>=200,8],
+  ["二世ジョッキー",s=>s.home==="騎手の子"&&s.wins>=100,10],
+  ["重賞ウィナー",s=>s.g23>=1&&!s.g1,4],
+  ["ケガに泣いた男",s=>s.injury>=1&&s.wins<100,2],
+  ["努力の人",s=>s.talent[0]==="努力家"&&s.wins<150,2],
+  ["志半ばで鞭を置いた男",s=>s.age<=27&&s.wins<100,2],
+  ["異国に夢を見た男",s=>s.went&&s.wins<60,2],
+  ["調教助手として第二の人生",()=>true,1]
+];
+const title=s=>{
+  const hit=TITLES.filter(t=>t[1](s));
+  const sure=hit.find(t=>t[3]);if(sure)return sure[0];
+  const w=hit.reduce((a,t)=>a+t[2],0);let r=rnd()*w;
+  for(const t of hit){r-=t[2];if(r<0)return t[0]}
+  return hit.at(-1)[0];
+};
+/* 引退後の進路（称号とは別に1つ決まる）：[名前, 条件, 重み, 確定, 一言] */
+const goodRecord=s=>s.wins>=500||s.g1>=3||graded(s)>=20;
+const hi=(s,ids,n,th=60)=>ids.filter(i=>s.top[i]>=th).length>=n;
+const CAREERS=[
+  ["競馬界の重鎮",s=>s.age>=50&&goodRecord(s),1,1,"引退後も、協会や関係者が意見を求めにくる。競馬界の顔として。"],
+  ["調教師",s=>s.age<=49&&hi(s,[KAN,EIGYO,SOMA],2),60,0,"厩舎を構え、今度は馬と若い騎手を育てる側へ。"],
+  ["競馬解説者・タレント",s=>s.top[UN]>=55&&s.top[MEN]>=65,30,0,"テレビの競馬中継で、あの舞台の景色と緊張を語る日々。"],
+  ["調教助手",s=>s.age<=39||hi(s,[NIGE,SASHI,PHY],1),10,0,"厩舎で調教をつけ、現場から競馬を支えている。"],
+  ["騎手エージェント",s=>s.top[EIGYO]>=70,14,0,"後輩騎手と厩舎をつなぐ、頼れる調整役に。"],
+  ["生産牧場の経営",s=>s.home==="牧場の子"&&s.top[SOMA]>=55,40,0,"生まれ育った牧場を継ぎ、次の名馬を送り出す。"],
+  ["馬主",s=>s.money>=150,100,0,"蓄えた賞金で、今度は自分の馬を持つ立場に。"],
+  ["競馬学校の教官",s=>s.age>=40&&s.wins>=250&&s.top[MEN]>=60,25,0,"競馬学校で、これからの騎手たちに技を伝えている。"],
+  ["乗馬クラブの指導者",s=>s.injury>=3,12,0,"怪我の経験を活かし、乗馬の楽しさと安全を教えている。"],
+  ["一般企業に就職",s=>s.wins<100&&s.age<=30,4,0,"競馬事業に携わり競馬を支えている"],
+  ["厩務員",()=>true,1,0,"馬の世話一筋。朝の厩舎に、今日も足音が響く。"]
+];
+const career=s=>{
+  if(s.dead)return null;
+  if(s.expelled)return["一般企業に就職","競馬事業に携わり競馬を支えている"];
+  const hit=CAREERS.filter(c=>c[1](s)),sure=hit.find(c=>c[3]);
+  if(sure)return[sure[0],sure[4]];
+  const w=hit.reduce((a,c)=>a+c[2],0);let r=rnd()*w;
+  for(const c of hit){r-=c[2];if(r<0)return[c[0],c[4]]}
+  const l=hit.at(-1);return[l[0],l[4]];
+};
+/*END*/
+const WAKU=[["#fff","#111"],["#222","#fff"],["#d8342c","#fff"],["#2563c9","#fff"],["#f5d328","#111"],["#1f8f4a","#fff"],["#f08320","#111"],["#f39ab5","#111"]];
+const app=document.getElementById("app");
+const randomName=()=>pick(["芝野","鞍上","手綱","蹄田","若駒","風早","鐙谷","青葉","桜庭","朝霧","白砂","早瀬"])+" "+pick(["駆","翔","颯太","疾風","蓮","大地","陽向","勝也","迅","一馬","凛","葵"]);
+let typed="",S,name="",busy=false,finish=null,timers=[],sound=true,ac;
+const esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* ゲーム中のタイマーをすべて記録しておく（タイトルへ戻るとき、残っている演出や音を止めるため） */
+const _T=new Set(),_st=window.setTimeout,_si=window.setInterval;
+window.setTimeout=(f,t,...a)=>{const id=_st((...x)=>{_T.delete(id);f(...x)},t,...a);_T.add(id);return id};
+window.setInterval=(f,t,...a)=>{const id=_si(f,t,...a);_T.add(id);return id};
+function abortGame(){
+  _T.forEach(id=>{clearTimeout(id);clearInterval(id)});_T.clear();
+  timers=[];busy=false;finish=null;bgmStop();
+  document.querySelectorAll(".cutin,.modal").forEach(e=>e.remove());
+  document.body.classList.remove("fever");
+  try{if(ac)ac.close()}catch(e){}ac=null;
+  titleScreen();scrollTo(0,0);
+}
+let bus,loop;
+function audio(){
+  if(!sound)return null;
+  try{
+    if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();
+      const comp=ac.createDynamicsCompressor(),echo=ac.createDelay(),fb=ac.createGain(),wet=ac.createGain();
+      bus=ac.createGain();bus.gain.value=.7;echo.delayTime.value=.16;fb.gain.value=.3;wet.gain.value=.25;
+      bus.connect(comp);bus.connect(echo);echo.connect(fb).connect(echo);echo.connect(wet).connect(comp);comp.connect(ac.destination)}
+    if(ac.state!=="running")ac.resume();
+    return ac;
+  }catch(e){return null}
+}
+function tone(f,at=0,d=.1,type="triangle",vol=.1,to){
+  const c=audio();if(!c)return;const t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
+  g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(bus);o.start(t);o.stop(t+d+.02);
+}
+const bell=(f,at=0,v=.09)=>{tone(f,at,.5,"sine",v);tone(f*2.01,at,.3,"sine",v*.5);tone(f*3,at,.18,"sine",v*.3)};
+function spinSound(){
+  clearInterval(loop);let k=0;const fvr=S&&S.feverNow;const seq=fvr?[659,784,988,1319,1568,1319,988,784]:[523,659,784,1047,1319,1047,784,659];
+  tone(180,0,.4,"sawtooth",.07,900);
+  loop=setInterval(()=>{const f=seq[k++%8];tone(f,0,.07,"square",.035);if(k%4===1)tone(131,0,.12,"triangle",.14)},fvr?60:75);
+}
+function stopSound(i){
+  tone(190,0,.12,"triangle",.22,60);
+  bell([523,587,659,698,784,880,988,1047][i]);
+}
+/* ---- 豪華サウンド用の音色（すべてWeb Audioで合成） ---- */
+let noiseBuf;
+function noise(at=0,d=.3,vol=.05,hp=5000,swell=0){
+  const c=audio();if(!c)return;
+  if(!noiseBuf){noiseBuf=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const a=noiseBuf.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
+  const t=c.currentTime+at,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
+  s.buffer=noiseBuf;f.type="highpass";f.frequency.value=hp;
+  g.gain.setValueAtTime(.001,t);
+  if(swell){g.gain.exponentialRampToValueAtTime(vol,t+swell);g.gain.exponentialRampToValueAtTime(.001,t+swell+d)}
+  else{g.gain.exponentialRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d)}
+  s.connect(f).connect(g).connect(bus);s.start(t);s.stop(t+swell+d+.05);
+}
+const crash=(at=0,vol=.07,d=1.6)=>{noise(at,d,vol,5200);noise(at,d*.6,vol*.6,9000)};
+const swellCrash=(at=0,vol=.06,rise=.9,d=1.4)=>{noise(at,d,vol,4800,rise)};
+function brass(f,at=0,d=.4,vol=.06){
+  const c=audio();if(!c)return;const t=c.currentTime+at,lp=c.createBiquadFilter(),g=c.createGain();
+  lp.type="lowpass";lp.frequency.setValueAtTime(f*1.5,t);lp.frequency.exponentialRampToValueAtTime(Math.min(f*7,9000),t+.07);lp.frequency.exponentialRampToValueAtTime(f*3,t+d);
+  g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(vol,t+.04);g.gain.setValueAtTime(vol*.85,t+Math.max(.05,d-.12));g.gain.exponentialRampToValueAtTime(.001,t+d);
+  lp.connect(g).connect(bus);
+  [-7,0,7].forEach(cents=>{const o=c.createOscillator();o.type="sawtooth";o.frequency.setValueAtTime(f*Math.pow(2,cents/1200),t);o.connect(lp);o.start(t);o.stop(t+d+.05)})
+}
+const brassChord=(fs,at,d,vol)=>fs.forEach(f=>brass(f,at,d,vol));
+function pad(f,at=0,d=1.5,vol=.05,att=.35){
+  const c=audio();if(!c)return;const t=c.currentTime+at,g=c.createGain();
+  g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(vol,t+att);g.gain.setValueAtTime(vol,t+Math.max(att,d-.5));g.gain.exponentialRampToValueAtTime(.001,t+d);
+  g.connect(bus);[[ "triangle",1],["sine",2.003],["sine",.5]].forEach(([ty,m])=>{const o=c.createOscillator();o.type=ty;o.frequency.setValueAtTime(f*m,t);o.connect(g);o.start(t);o.stop(t+d+.05)})
+}
+const timp=(at=0,vol=.22,f=110)=>{tone(f,at,.45,"sine",vol,f*.5);tone(f*2,at,.08,"triangle",vol*.5,f);noise(at,.12,vol*.15,1200)};
+const shower=(at,n,lo=1568,span=2200,v=.035,gap=.06)=>{for(let i=0;i<n;i++)bell(lo+Math.random()*span,at+i*gap,v)};
+const arp=(fs,at=0,gap=.05,v=.06)=>fs.forEach((f,i)=>{bell(f,at+i*gap,v)});
+
+/* G1制覇：ティンパニ→ブラスのファンファーレ→全員そろった大和音とシンバル */
+function grandFanfare(){
+  [0,.16,.32,.48].forEach((t,i)=>timp(t,.2+i*.03,98));
+  [[392,0,.15],[523,.16,.15],[659,.32,.15],[784,.48,.3],[659,.84,.14],[784,.98,.14]].forEach(([f,t,d])=>{brass(f,t,d+.1,.06);brass(f/2,t,d+.1,.04)});
+  const T=1.18;
+  brassChord([523,659,784,1047],T,1.9,.06);brassChord([131,262],T,1.9,.05);
+  pad(523,T-.1,2.3,.05);pad(784,T-.1,2.3,.04);
+  timp(T,.3,98);timp(T+.01,.2,65);crash(T,.09,2.2);
+  arp([1047,1319,1568,2093,2637,3136],T+.05,.06,.07);shower(T+.4,18,1568,2400,.035,.07);
+}
+/* 重賞勝利：短く華やかに */
+function fanfare(big){
+  if(big)return grandFanfare();
+  [[523,0],[659,.11],[784,.22]].forEach(([f,t])=>{brass(f,t,.14,.055);});
+  brassChord([523,659,784,1047],.36,.9,.055);timp(.36,.2,110);crash(.36,.05,1.2);
+  arp([1568,2093,2637],.4,.07,.06);shower(.55,6,1568,1500,.03,.07);
+}
+/* 優駿との出会い：重低音の予兆→蹄の音→荘厳なブラス→光が降る */
+/* 全盛期BGM：C→G→Am→Fの明るい4小節ループ（キック・ハット・ベース・アルペジオ・リード） */
+const BG_CH=[[131,[523,659,784,1047]],[98,[494,587,784,988]],[110,[440,523,659,880]],[87.3,[523,698,880,1047]]];
+const BG_ML=[[1047,0,784,1047,1319,0,1047,784],[988,0,784,988,1175,0,988,784],[880,0,659,880,1047,0,880,659],[1047,0,880,1047,1397,1319,1175,1047]];
+let bgm=null,bgmDelay=0;
+function bgmChunk(k,t0){
+  const c=audio();if(!c)return;const r0=t0-c.currentTime,bar=(k>>1)%4,half=k&1,[root,ch]=BG_CH[bar];
+  for(let i=0;i<8;i++){const st=half*8+i,at=r0+i*.1;
+    if(st%4===0)tone(130,at,.14,"sine",.26,45);
+    if(st%4===2)noise(at,.04,.055,7000);
+    if(st%2===0)tone(st===12?root*2:root,at,.16,"triangle",.24);
+    tone(ch[[0,1,2,3,2,1,2,3][i]],at,.09,"square",.05)}
+  for(let i=0;i<4;i++){const f=BG_ML[bar][half*4+i];if(f)tone(f,r0+i*.2,.18,"square",.09)}
+}
+function bgmStop(){if(bgm){clearInterval(bgm.timer);bgm=null}}
+function bgmSync(){
+  const need=sound&&S&&S.fever>0&&!S.over;
+  if(!need){bgmStop();return}
+  if(bgm)return;const c=audio();if(!c)return;
+  const b={k:0,t:c.currentTime+.15+bgmDelay};bgmDelay=0;
+  const pump=()=>{while(b.t-c.currentTime<1.2){bgmChunk(b.k,b.t);b.k++;b.t+=.8}};
+  pump();b.timer=setInterval(pump,200);bgm=b;
+}
+function feverFanfare(){
+  pad(65,0,3,.07,.9);pad(98,0,3,.05,.9);swellCrash(0,.05,1.6,1.4);
+  [0,.5,1.0].forEach((b,k)=>[0,.13,.26].forEach(o=>timp(b+o,.12+k*.07+(o===.26?.05:0),82+k*8)));
+  [[330,1.5],[392,1.85],[523,2.2],[659,2.55],[784,2.9]].forEach(([f,t],i)=>{brass(f,t,.34,.05+i*.004);brass(f/2,t,.34,.03)});
+  const T=3.3;
+  brassChord([523,659,784,1047,1319],T,2.4,.055);brassChord([131,196,262],T,2.4,.05);
+  pad(523,T-.15,2.8,.06,.3);pad(784,T-.15,2.8,.05,.3);pad(1047,T-.15,2.8,.035,.3);
+  timp(T,.34,98);timp(T+.01,.22,65);crash(T,.1,2.6);
+  arp([1047,1319,1568,2093,2637,3136,3951],T+.05,.07,.075);shower(T+.5,28,1568,2800,.035,.07);
+}
+/* 当たりリールが止まる前の溜め：上がっていく音とドンッという鼓動 */
+const tension=(d=.6)=>{tone(330,0,d,"sawtooth",.035,990);tone(165,0,d,"triangle",.05,495);noise(0,d*.9,.03,2500,d*.6);timp(0,.16,90);timp(d*.5,.12,90)};
+/* 出目の大きさで鳴り方を変える（色分けと対応） */
+function reelHit(d){
+  if(d>=12){ // 虹色：ジャックポット
+    brassChord([523,659,784,1047],0,1.1,.06);timp(0,.28,98);crash(0,.09,2);
+    arp([1047,1319,1568,2093,2637,3136,3951,4186],.05,.045,.075);shower(.5,16,1568,2400,.035,.06);
+  }else if(d>=8){ // ピンク
+    brassChord([659,784,1047],0,.6,.05);timp(0,.2,110);crash(0,.045,1.1);
+    arp([1568,2093,2637,3136],.05,.06,.07);shower(.35,6,1568,1800,.03,.06);
+  }else if(d>=7){ // 紫
+    brass(784,0,.18,.05);brass(1047,.1,.45,.055);timp(.1,.14,110);arp([1568,2093,2637],.1,.07,.065);
+  }else if(d>=5){ // オレンジ
+    brass(659,0,.14,.04);brass(988,.09,.3,.045);arp([1568,2093],.1,.07,.055);
+  }else if(d>=3){ // 水色
+    arp([1319,1760],.02,.08,.06);
+  }
+}
+const bigWin=()=>{brassChord([392,523,659,784],0,.9,.05);timp(0,.26,98);crash(0,.07,1.6);arp([1047,1319,1568,2093,2637],.1,.06,.07)};
+/* 能力ランクアップ */
+const sparkle=()=>{arp([1047,1319,1568,2093],.02,.05,.06);bell(3136,.28,.05);noise(.05,.35,.03,8000)};
+function eventSound(big){
+  [523,659,784,1047,1319].forEach((f,i)=>{tone(f,i*.07,.18,"square",.05);bell(f*2,i*.07,.04)});
+  [1568,2093,2637,3136].forEach((f,i)=>bell(f,.4+i*.07,big?.07:.04));
+  brassChord(big?[523,659,784,1047]:[523,784],.35,big?1:.5,big?.055:.04);timp(.35,big?.26:.16,110);crash(.35,big?.07:.04,big?1.6:.9);
+  if(big){tone(130,0,.5,"sawtooth",.1,520);shower(.7,10,1568,2000,.035,.07)}
+}
+/* 結果画面：同期1位なら大ファンファーレ、3位以内なら短いファンファーレ */
+const resultSound=place=>{if(place===1)setTimeout(grandFanfare,350);else if(place<=3)setTimeout(()=>fanfare(false),350)};
+const top3={get(){try{const a=JSON.parse(localStorage.getItem("kishu-top3"));return Array.isArray(a)?a:[]}catch(e){return[]}},
+  add(e){try{const a=top3.get();a.push(e);a.sort((x,y)=>y.wins-x.wins||y.graded-x.graded);localStorage.setItem("kishu-top3",JSON.stringify(a.slice(0,3)))}catch(err){}}};
+const top3HTML=()=>{const a=top3.get();if(!a.length)return"";
+  return`<details class="panel top3"><summary>過去TOP3（勝利数順）</summary><ol>${a.map((e,i)=>`<li><span class="md">${i+1}</span><div class="tx"><strong>${esc(e.name)}</strong>「${esc(e.title)}」<small>重賞${e.graded}勝（G1 ${e.g1}勝）・${e.age}歳で引退</small></div><div class="rt">${e.wins}<small>勝</small></div></li>`).join("")}</ol></details>`};
+const endLabel=s=>s.expelled?"競馬学校を退学":s.dead?`${s.age-1}歳で死去`:`${s.age}歳で引退`;
+const store={get(){try{return JSON.parse(localStorage.getItem("kishu-best"))}catch(e){return null}},set(v){try{localStorage.setItem("kishu-best",JSON.stringify(v))}catch(e){}}};
+
+function titleScreen(){
+  bgmStop();
+  document.body.classList.remove("fever");
+  const b=store.get();
+  app.innerHTML=`<header class="hero"><div class="streaks"><i></i><i></i><i></i><i></i><i></i></div><p class="kick">RACING LIFE SLOT</p><div class="bulbs"></div><h1><b>騎手人生</b><span>スロット</span></h1><div class="bulbs"></div><p class="catch">一鞍に懸けた、一生。</p></header>
+  <div class="gates">${WAKU.map((c,i)=>`<i style="background:${c[0]};color:${c[1]};--i:${i}">${i+1}</i>`).join("")}</div>
+  <div class="center"><p class="lead"><span>競馬学校の門をくぐり、</span><span>半年、そして1年ずつ</span><span>リールを回して、</span><span>ひとりの騎手の一生を育てよう。</span></p>
+  <p class="lead"><span>8つの能力がG〜Sへと育ち、</span><span>運命の分かれ道が待つ。</span><br><span>あなたの選択、</span><span>名馬との出会い、</span><span>全盛期の到来、</span><span>あらゆる経験を経て</span><span>トップジョッキーを</span><span>目指せ！</span></p>
+  <p class="note">登場する馬名・人名はすべて架空です</p></div>
+  <div class="panel"><label for="nm" class="sub">騎手名（空欄ならおまかせ）</label><input id="nm" maxlength="10" placeholder="例：芝野 駆" value="${esc(typed)}"></div>
+  <button class="big" id="go">競馬学校に入る</button>
+  ${top3HTML()}
+  ${b?`<p class="center sub">自己ベスト：${b.wins}勝・重賞 ${b.graded??b.g1}勝・G1 ${b.g1}勝「${esc(b.title)}」</p>`:""}
+  <button class="link" id="snd">効果音：${sound?"あり":"なし"}</button>
+  <p class="center sub"><a href="https://claude.ai/artifact/TCjyDcLqE5Sw2vVKVdbdDA" target="_blank" rel="noopener noreferrer" style="color:inherit">プライバシーポリシー</a>　製作者：<a href="https://x.com/umazuki_makahk" target="_blank" rel="noopener noreferrer" style="color:inherit">@umazuki_makahk</a></p>`;
+  go.onclick=()=>{typed=nm.value.trim();enroll()};
+  snd.onclick=()=>{sound=!sound;typed=nm.value;titleScreen()};
+}
+function spin(cells,dur,done){
+  busy=true;timers=[];let left=cells.length;spinSound();
+  const reduced=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  /* 紫以上（+7〜）の当たり出目は、ほかのリールが止まってから、小さい順に溜めて止まる */
+  const normal=cells.map((c,i)=>c.hot?-1:i).filter(i=>i>=0),hots=cells.map((c,i)=>c.hot?i:-1).filter(i=>i>=0).sort((a,b)=>cells[a].g-cells[b].g||a-b);
+  const lastN=dur+(normal.length?Math.max(...normal):7)*110,GAP=750;
+  const at=i=>cells[i].hot?lastN+650+hots.indexOf(i)*GAP:dur+i*110;
+  const stops=cells.map((c,i)=>{
+    c.el.classList.remove("stop","up","evt","wait");delete c.el.dataset.r;c.el.classList.add("spinning");
+    const tick=setInterval(()=>{c.el.querySelector(".win").innerHTML=c.fake()},80);
+    let stopped=false;
+    const stop=()=>{if(stopped)return;stopped=true;clearInterval(tick);c.el.classList.remove("spinning","wait");c.el.classList.add("stop");c.show();stopSound(i);
+      if(!--left){clearInterval(loop);busy=false;finish=null;done()}};
+    timers.push(tick,setTimeout(stop,reduced?0:at(i)));
+    if(c.hot&&!reduced){
+      const t0=at(i)-(hots.indexOf(i)===0?650:GAP)+80;
+      timers.push(setTimeout(()=>{if(!stopped){c.el.classList.add("wait");tension(.6)}},Math.max(0,t0)));
+    }
+    return stop;
+  });
+  finish=()=>{timers.forEach(clearTimeout);stops.forEach(f=>f())};
+}
+function reelHTML(i,label,inner){return`<div class="reel" id="r${i}"><div class="cap" style="background:${WAKU[i][0]};color:${WAKU[i][1]}">${label}</div><div class="win"></div><div class="gain">${inner}</div></div>`}
+function enroll(){name=typed||randomName();S=born();asked=-1;main()}
+const dlCls=d=>d>=12?"up5":d>=8?"up4":d>=7?"up3":d>=5?"up25":d>=3?"up2":d>0?"up":d<=-5?"dn dn2":d<0?"dn":"z";
+const rankHTML=v=>{const r=rank(v);return`<span class="rank r${r}">${r}</span><span class="val r${r}">${v}</span>`};
+function main(){
+  app.innerHTML=`<div class="head"><b id="age"></b><span class="sub" id="who"></span></div>
+  <div class="feverbar" id="fvb" hidden><b>全盛期 FEVER</b><span id="fvt"></span></div>
+  <div class="course" aria-hidden="true"><i id="bar"></i></div>
+  <div class="stats"><div><b id="w">0</b><small>通算勝利</small></div><div><b id="j">0</b><small>重賞勝利</small></div><div><b id="g">0</b><small>G1勝利</small></div><div><b id="y">0.0</b><small>賞金（億円）</small></div></div>
+  <div class="cabinet"><div class="reels">${AB.map((a,i)=>reelHTML(i,a,rankHTML(S.v[i]))).join("")}</div></div>
+  <div class="total"><span>騎手レーティング</span><b id="tot">0</b><small>/ 800</small></div>
+  <div class="dock"><div class="panel news" id="news" aria-live="polite"><p>競馬学校の門をくぐった。ここから3年間の修業だ。</p></div>
+  <div class="col"><button class="big" id="go">発走</button><button class="link" id="bk">タイトルへ戻る</button></div></div>`;
+  head();go.onclick=turn;
+  bk.onclick=()=>{
+    const ov=document.createElement("div");ov.className="modal";
+    ov.innerHTML=`<div class="box"><p><b>タイトルへ戻りますか？</b></p><p class="sub">この騎手人生は途中で終わり、記録（過去TOP3・自己ベスト）には残りません。</p><button class="big" data-k="stay">続ける</button><button class="link" data-k="quit">タイトルへ戻る</button></div>`;
+    document.body.appendChild(ov);
+    ov.querySelector('[data-k="stay"]').onclick=()=>ov.remove();
+    ov.querySelector('[data-k="quit"]').onclick=abortGame;
+  };
+}
+function head(){
+  document.getElementById("age").textContent=S.age<18?`競馬学校 ${S.age-14}年目・${S.half?"後期":"前期"}`:`${S.age}歳（${S.age-17}年目）`;
+  who.textContent=`${name}${S.center?"・"+S.center:""}${S.free?"・フリー":""}`;
+  bar.style.width=Math.min(100,(S.age+S.half/2-15)/45*100)+"%";
+  document.body.classList.toggle("fever",S.fever>0);document.getElementById("fvb").hidden=!(S.fever>0);if(S.fever>0)document.getElementById("fvt").textContent=`あと${S.fever}年`;
+  bgmSync();tot.textContent=sum(S);w.textContent=S.wins;j.textContent=graded(S);g.textContent=S.g1;y.textContent=S.money.toFixed(1);
+}
+let asked=-1;
+function cutin(msg,label="G1制覇",kind=""){
+  document.querySelector(".cutin")?.remove();
+  const d=document.createElement("div");d.className="cutin "+kind;d.innerHTML=`<div><b>${label}</b>${msg}</div>`;
+  document.body.append(d);setTimeout(()=>d.remove(),kind?2600:1900);
+}
+function turn(){
+  if(busy)return finish();
+  if(S.over)return result();
+  const c=asked===S.age?null:(asked=S.age,nextChoice(S));
+  if(c){
+    go.hidden=true;head();
+    news.innerHTML=`<p class="g1">${c.title}</p><p class="sub">選択してください</p>`;
+    /* 分かれ道は画面中央のオーバーレイで選ぶ（選ぶまで閉じない） */
+    const ov=document.createElement("div");ov.className="modal pickov";
+    ov.innerHTML=`<div class="box"><p class="pt">${c.title}</p>${c.note?`<p class="pn">${c.note}</p>`:""}<div class="choices">${c.opts.map((o,i)=>`<button data-i="${i}">${o[0]}<small>${o[1]}</small></button>`).join("")}</div></div>`;
+    document.body.appendChild(ov);
+    ov.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+      ov.remove();
+      const msg=c.opts[b.dataset.i][2](S);S.v=S.v.map(x=>Math.max(0,Math.min(100,x)));
+      const fs=S.feverJust;S.feverJust=0;
+      if(fs){cutin(S.feverHorse,"優駿との出会い","fv");feverFanfare()}
+      else if(/制覇|三冠/.test(msg)){cutin(msg);fanfare(true)}
+      news.innerHTML=`<p class="${/断った/.test(msg)?"bad":fs?"fv":"g1"}">${msg}</p>${fs?`<p class="fv">大当たり！ ${S.feverHorse}と共に、重賞を勝つ確率が${S.feverKind==="monster"?"大きく":""}上がった。</p>`:""}`;
+      AB.forEach((_,i)=>document.querySelector(`#r${i} .gain`).innerHTML=rankHTML(S.v[i]));
+      go.hidden=false;head();
+    });
+    return;
+  }
+  const old=S.v.map(rank), r=year(S);
+  go.textContent="止める";news.innerHTML="<p class='sub'>回転中…</p>";
+  document.querySelectorAll(".win").forEach(e=>e.innerHTML="");
+  spin(AB.map((_,i)=>{const el=document.getElementById("r"+i);return{el,hot:r.gain[i]>=7,g:r.gain[i],fake:()=>{const d=ri(-8,13);return`<span class="gv dl">${d>0?"+"+d:d<0?d:"±0"}</span>`},show:()=>{
+    const now=rank(S.v[i]),d=r.gain[i],isEv=r.event&&r.event.i===i;
+    el.querySelector(".win").innerHTML=`<span class="dl ${now!==old[i]&&d>0?"rk":dlCls(d)}">${d>0?"+"+d:d<0?d:"±0"}</span>${now!==old[i]&&d>0?'<span class="upl">UP!</span>':""}${isEv?`<span class="evl">${r.event.big?"BIG EVENT":"EVENT"}</span>`:""}`;if(isEv)el.classList.add("evt");el.querySelector(".gain").innerHTML=rankHTML(S.v[i]);el.dataset.r=now;if(now!==old[i]&&d>0){el.classList.add("up");sparkle()}reelHit(d)
+    
+    
+  }}}),500,()=>{
+    news.innerHTML=r.news.slice(0,4).map(n=>`<p class="${n[0]}">${n[1]}</p>`).join("");
+    const ev=r.event,won=r.news.find(n=>n[0]==="g1"),zdly=ev?2700:0,dly=zdly+(r.zen?2700:0);
+    if(r.gain.filter(d=>d>=5).length>=3)setTimeout(bigWin,250);
+    if(ev){cutin(`<em>${ev.title}</em><span>${ev.text}</span><strong>${AB[ev.i]} +${ev.amt}</strong>`,ev.big?"BIG EVENT!!":"EVENT!",ev.big?"ev big":"ev");eventSound(ev.big)}
+    if(r.zen)setTimeout(()=>{cutin("走れば勝つ。黄金の数年間が始まる。",r.zen>1?`${r.zen}度目の全盛期！`:"全盛期 突入！","fv");grandFanfare()},zdly);
+    if(won)setTimeout(()=>{cutin(won[1]);fanfare(true)},dly);
+    else if(r.news.some(n=>n[0]==="jg"))setTimeout(()=>fanfare(false),dly);
+    if(r.news.some(n=>n[0]==="fv"))sparkle();
+    bgmDelay=r.zen?(zdly+2600)/1000:0;
+    head();
+    if(r.age===17&&S.age===18)news.innerHTML+="<p class='g1'>競馬学校を卒業！ 騎手免許に合格した。</p>";
+    go.textContent=S.over?(S.dead||S.expelled?"結果を見る":"引退して結果を見る"):S.age<18?"次の半年へ\n発走":"次の年へ\n発走";
+    if(S.over&&!S.dead&&!S.expelled)news.innerHTML+="<p class='g1'>鞭を置く時が来た。</p>";
+  });
+}
+function mainWins(s){
+  const m=new Map();s.races.forEach(x=>{const e=m.get(x.race)||{...x,ages:[]};e.ages.push(x.age);m.set(x.race,e)});
+  const order=x=>x.grade==="G1"?G1R.indexOf(x.race):100+G23R.findIndex(y=>y[0]===x.race);
+  const all=[...m.values()].sort((a,b)=>order(a)-order(b));
+  const g1=all.filter(x=>x.grade==="G1"),rest=all.filter(x=>x.grade!=="G1");
+  const list=[...g1,...rest.slice(0,Math.max(0,6-g1.length))],more=all.length-list.length;
+  const row=x=>`<li><span class="badge ${x.grade}">${x.grade}</span><span>${x.race}${x.ages.length>1?` <b>×${x.ages.length}</b>`:""}</span><small>${x.ages.length>3?`${x.ages[0]}〜${x.ages.at(-1)}歳`:x.ages.join("・")+"歳"}</small></li>`;
+  return`<h3>主な勝利レース</h3>${list.length?`<ul class="wins cp">${list.map(row).join("")}</ul>${more?`<p class="center sub">ほか${more}レース</p>`:""}`:`<p class="center sub">重賞勝利はなし</p>`}`;
+}
+const COMMENT={
+"退学処分":"夢の入口で、道が途切れた。それでも、馬への想いは消えなかった。",
+"ターフに散った騎手":"最後まで馬と共に駆け抜けた。その姿は、永遠に語り継がれる。",
+"競馬界の生ける伝説":"その名は、競馬の歴史に刻まれた。",
+"三冠ジョッキー":"皐月賞、ダービー、菊花賞。三つの栄冠をその手で掴んだ。",
+"名馬との巡り合い":"このコンビの活躍は競馬ファンの記憶に残り続ける",
+"全盛期を謳歌した男":"全盛期の数年間、G1の表彰台はこの男のものだった。",
+"三度の黄金期":"落ちても、何度でも蘇る。三度目の全盛期まで駆け抜けた。",
+"黄金の数年間":"走れば勝つ。あの数年間だけは、誰も手がつけられなかった。",
+"全盛期に咲けなかった男":"最高の時期にも、G1の栄冠だけは遠かった。",
+"大舞台の鬼":"G1の舞台に立てば、目つきが変わる男。",
+"リーディングジョッキー":"勝ち星を積み上げ、ターフの主役に立った一年があった。",
+"遅咲きの大器":"遅れていた花ほど、大きく強く咲いた。",
+"彗星のごとく":"若くして頂点へ駆け上がった、眩しい流れ星。",
+"逃げの芸術家":"ハナを切れば、誰にも踏ませない。",
+"直線一気の仕事人":"最後の直線で、すべてをまとめて差し切った。",
+"G1の常連":"大一番の表彰式に、顔を見ない年のなかった男。",
+"幻のダービージョッキー":"あの日の選択だけは、今も夢に出てくる。",
+"恵まれた騎手生活":"最高の相棒に出会えた。もっと勝ちたかったが幸せな騎手人生だった。",
+"ダービージョッキー":"ダービー制覇。それだけで騎手人生は報われる。",
+"一瞬の輝きをつかんだ男":"G1の勝利、その一瞬のために走り続けた。",
+"無冠の名手":"G1の称号はなくとも、その腕は誰もが認めていた。",
+"営業の天才":"腕だけでなく、人柄で馬を集めた男。",
+"重賞ハンター":"重賞の舞台で、着実に勝ち星を拾っていった。",
+"ガッツポーズが早すぎた男":"喜ぶのは、ゴールを過ぎてから。",
+"強運だけで生き残った男":"実力は並、運は一流。それも立派な才能だ。",
+"不死身の鉄人":"年齢を重ねても、ターフを離れなかった。",
+"不屈の七転び八起き":"何度落馬しても、必ず鞍上に戻ってきた。",
+"ローカルの帝王":"ローカル開催なら、この男を止められない。",
+"海を渡った苦労人":"異国で磨いた腕が、日本の勝ち星に変わった。",
+"相馬眼だけは一流":"乗る腕はいまひとつ、馬を見る目だけは本物。",
+"幻の初勝利":"初勝利は遠かった。それでも、馬が好きだった。",
+"ゴールデンルーキー":"デビューの年から勝ち星を量産。誰もが新時代の到来を感じた。",
+"怪物を乗りこなした男":"誰も御せなかった暴れ馬を、G1の舞台まで導いた。",
+"名馬に愛された男":"何頭もの名馬が、この男の手綱を待っていた。",
+"鉄の肉体":"落馬にも減量にも負けない、折れない体を持っていた。",
+"勝負勘は天下一品":"ここぞの一瞬を逃さない。仕掛けどころは常に完璧だった。",
+"年間100勝ジョッキー":"一年で100勝。ひと握りにしか見えない景色を見た。",
+"円熟の職人芸":"ベテランになっても、勝ち星を積み上げ続けた。",
+"億万長者ジョッキー":"賞金王。引退後の生活に、困ることはなさそうだ。",
+"二世ジョッキー":"親の背中を追いかけ、自分の足で勝ち星を重ねた。",
+"重賞ウィナー":"G1には届かなくても、重賞の表彰台に立ったことがある。",
+"ケガに泣いた男":"万全ならもっと勝てた。そう誰もが口をそろえた。",
+"努力の人":"才能はなくても、調教には誰よりも早く現れた。",
+"志半ばで鞭を置いた男":"道半ばでの引退。それでも、あの日々は本物だった。",
+"異国に夢を見た男":"海の向こうに夢を探した。結果より、挑んだことが誇りだ。",
+"調教助手として第二の人生":"騎手の道は終わっても、馬との日々は続く。"
+};
+const feverHTML=s=>(s.fevers.length?`<h3>優駿との出会い</h3><ul class="wins">${s.fevers.map(e=>`<li><span class="badge fv">優駿</span><span>${e.name}</span><small>${e.age}歳〜 重賞${e.g1+e.gr}勝（G1 ${e.g1}勝）</small></li>`).join("")}</ul>`:"");
+const niceAxis=mx=>{let step=1;for(const st of [1,2,5,10,20,25,50,100,200,500,1000]){step=st;if(Math.ceil(mx/st)<=4)break}const top=Math.ceil(mx/step)*step,ticks=[];for(let t=0;t<=top;t+=step)ticks.push(t);return{top,ticks}};
+const yearHTML=s=>{if(!s.yearly.length)return"";const mx=Math.max(...s.yearly.map(y=>y.w),1),last=s.yearly.length-1,ax=niceAxis(mx),pos=t=>14+t/ax.top*70;
+  return`<h3>年度別の勝利数</h3><div class="yw"><div class="ya">${ax.ticks.map(t=>`<span style="bottom:${pos(t)}px">${t}</span>`).join("")}</div><div class="yr">${ax.ticks.map(t=>`<div class="yg" style="bottom:${pos(t)}px"></div>`).join("")}${s.yearly.map((y,i)=>`<div class="yc${y.g?" g":""}" title="${y.age}歳 ${y.w}勝"><b>${y.w===mx?y.w:""}</b><i style="height:${Math.max(3,Math.round(y.w/ax.top*70))}px"></i><small>${i===0||i===last||y.age%5===0?y.age:""}</small></div>`).join("")}</div></div><p class="center sub">縦軸は勝利数、横軸は年齢。金色の棒はG1を勝った年（最多 ${mx}勝）</p>`};
+let LR;
+function drawCard(){
+  const s=S,W=720,P=40,F={d:'"Dela Gothic One",sans-serif',b:'"Zen Kaku Gothic New",system-ui,sans-serif',n:'"Barlow Condensed",sans-serif',dot:'DotGothic16,monospace'};
+  const gold="#f6c453",sub="#9db0d6",ink="#f3f6ff",RC={G:"#8791a5",F:"#ffffff",E:"#8fe3ff",D:"#5b9dff",C:"#4fe487",B:"#ff6257",A:gold,S:"#ff9bd8"};
+  const big=document.createElement("canvas");big.width=W*2;big.height=3200*2;const c=big.getContext("2d");c.scale(2,2);
+  const T=(str,x,yy,font,col,al)=>{c.font=font;c.fillStyle=col;c.textAlign=al||"left";c.textBaseline="alphabetic";c.fillText(str,x,yy)};
+  const R=(x,yy,w,h,r,fill)=>{c.beginPath();c.roundRect?c.roundRect(x,yy,w,h,r):c.rect(x,yy,w,h);c.fillStyle=fill;c.fill()};
+  const wid=(str,font)=>{c.font=font;return c.measureText(str).width};
+  const lines=(str,font,max)=>{const out=[];let cur="";for(const ch of str){if(wid(cur+ch,font)>max&&cur){out.push(cur);cur=ch}else cur+=ch}if(cur)out.push(cur);return out};
+  const head=(label)=>{y+=22;c.fillStyle="#2b3d66";c.fillRect(P,y,W-2*P,1);y+=34;T(label,W/2,y,`900 22px ${F.b}`,gold,"center");y+=22};
+  const cx=W/2;let y=P+18;
+  T(`${name} ／ ${endLabel(s)}`,cx,y+8,`500 26px ${F.b}`,ink,"center");y+=34;
+  let fs=56;while(fs>30&&wid(LR.t,`400 ${fs}px ${F.d}`)>W-2*P-20)fs-=2;
+  y+=fs;T(LR.t,cx,y,`400 ${fs}px ${F.d}`,gold,"center");y+=24;
+  lines(COMMENT[LR.t]||"",`700 22px ${F.b}`,W-2*P-30).forEach(l=>{y+=30;T(l,cx,y,`700 22px ${F.b}`,sub,"center")});
+  if(LR.car){y+=52;T("引退後の進路",cx-wid(LR.car[0],`400 34px ${F.d}`)/2-10,y,`700 20px ${F.b}`,sub,"right");T(LR.car[0],cx-wid(LR.car[0],`400 34px ${F.d}`)/2,y+2,`400 34px ${F.d}`,gold,"left");
+    lines(LR.car[1],`700 20px ${F.b}`,W-2*P-30).forEach(l=>{y+=28;T(l,cx,y+4,`700 20px ${F.b}`,sub,"center")})}
+  y+=26;
+  const sh=104;R(P,y,W-2*P,sh,10,"#000");
+  const stats=[[s.wins,"通算勝利"],[graded(s),"重賞勝利"],[s.g1,"G1勝利"],[s.money.toFixed(1),"賞金（億円）"]],cw=(W-2*P)/4;
+  stats.forEach((q,i)=>{const x=P+cw*i+cw/2;let sz=54;while(sz>28&&wid(String(q[0]),`400 ${sz}px ${F.dot}`)>cw-16)sz-=2;T(String(q[0]),x,y+58,`400 ${sz}px ${F.dot}`,"#ffb62e","center");T(q[1],x,y+88,`500 18px ${F.b}`,"#d8dde8","center")});
+  y+=sh+46;T(`同期10人中 ${LR.place}位`,cx,y,`900 30px ${F.b}`,ink,"center");y+=26;
+  const gw=(W-2*P-30)/4,gh=92;
+  AB.forEach((a,i)=>{const x=P+(gw+10)*(i%4),yy=y+(gh+10)*Math.floor(i/4),r=rank(s.v[i]);R(x,yy,gw,gh,8,"#05070d");
+    T(a,x+gw/2,yy+24,`900 18px ${F.b}`,ink,"center");
+    const rw=wid(r,`italic 800 52px ${F.n}`),vw=wid(String(s.v[i]),`italic 800 30px ${F.n}`),sx=x+gw/2-(rw+8+vw)/2;
+    T(r,sx,yy+76,`italic 800 52px ${F.n}`,RC[r],"left");T(String(s.v[i]),sx+rw+8,yy+76,`italic 800 30px ${F.n}`,RC[r],"left")});
+  y+=(gh+10)*2-10;
+  y+=40;T(`騎手レーティング ${sum(s)} / 800`,cx,y,`900 28px ${F.b}`,"#ffb62e","center");
+  const chips=(items)=>{let x=P;y+=4;let row=y;items.forEach(it=>{const f=`700 21px ${F.b}`,sf=`500 16px ${F.b}`,bw=it.bw||46,w=6+bw+8+wid(it.main,f)+(it.small?8+wid(it.small,sf):0)+10;
+      if(x+w>W-P&&x>P){x=P;row+=44}
+      R(x,row,w,36,7,"#05070d");R(x+3,row+3,bw,30,5,it.col);T(it.badge,x+3+bw/2,row+25,`400 19px ${F.n}`,"#fff","center");
+      T(it.main,x+6+bw+8,row+26,f,ink);if(it.small)T(it.small,x+6+bw+8+wid(it.main,f)+8,row+26,sf,sub);x+=w+8});y=row+36};
+  head("主な勝利レース");
+  {const m=new Map();s.races.forEach(x=>{const e=m.get(x.race)||{...x,ages:[]};e.ages.push(x.age);m.set(x.race,e)});
+   const order=x=>x.grade==="G1"?G1R.indexOf(x.race):100+G23R.findIndex(z=>z[0]===x.race);
+   const all=[...m.values()].sort((a,b)=>order(a)-order(b)),g1=all.filter(x=>x.grade==="G1"),rest=all.filter(x=>x.grade!=="G1");
+   const list=[...g1,...rest.slice(0,Math.max(0,6-g1.length))],more=all.length-list.length,GC={G1:"#1f56b5",G2:"#c22f3a",G3:"#1c8048"};
+   if(list.length){chips(list.map(x=>({badge:x.grade,col:GC[x.grade],main:x.race+(x.ages.length>1?` ×${x.ages.length}`:""),small:x.ages.length>3?`${x.ages[0]}〜${x.ages.at(-1)}歳`:x.ages.join("・")+"歳"})));
+     if(more){y+=28;T(`ほか${more}レース`,cx,y,`500 18px ${F.b}`,sub,"center")}}
+   else{y+=26;T("重賞勝利はなし",cx,y,`500 20px ${F.b}`,sub,"center")}}
+  if(s.fevers.length){head("優駿との出会い");chips(s.fevers.map(e=>({badge:"優駿",bw:58,col:"#b8860b",main:e.name,small:`${e.age}歳〜 重賞${e.g1+e.gr}勝`})))}
+  if(s.yearly.length){head("年度別の勝利数");
+    const LM=48,n=s.yearly.length,aw=W-2*P-LM,gap=n>30?2:4,bw=Math.min(40,(aw-(n-1)*gap)/n),tot=n*bw+(n-1)*gap,x0=P+LM+(aw-tot)/2,mx=Math.max(...s.yearly.map(q=>q.w),1),ax=niceAxis(mx),H=150,base=y+22+H;
+    ax.ticks.forEach(t=>{const yy=base-t/ax.top*H;c.fillStyle="#2b3d66";c.fillRect(P+LM,yy,aw,1);T(String(t),P+LM-8,yy+6,`italic 800 18px ${F.n}`,sub,"right")});
+    s.yearly.forEach((q,i)=>{const h=Math.max(4,Math.round(q.w/ax.top*H)),x=x0+i*(bw+gap),g=c.createLinearGradient(0,base-h,0,base);
+      if(q.g){g.addColorStop(0,"#fff0a8");g.addColorStop(1,"#d9961f")}else{g.addColorStop(0,"#4be08c");g.addColorStop(1,"#0f5c34")}
+      c.fillStyle=g;c.fillRect(x,base-h,bw,h);
+      if(q.w===mx)T(String(q.w),x+bw/2,base-h-6,`italic 800 20px ${F.n}`,"#ffb62e","center");
+      if(i===0||i===n-1||q.age%5===0)T(String(q.age),x+bw/2,base+20,`500 15px ${F.b}`,sub,"center")});
+    y=base+38;T(`縦軸は勝利数、横軸は年齢。金色の棒はG1を勝った年（最多 ${mx}勝）`,cx,y+14,`500 17px ${F.b}`,sub,"center");y+=14}
+  y+=38;T("騎手人生スロット",cx,y,`400 20px ${F.d}`,gold,"center");y+=P;
+  const out=document.createElement("canvas");out.width=W*2;out.height=Math.ceil(y)*2;const o=out.getContext("2d");o.scale(2,2);
+  const bg=o.createLinearGradient(0,0,W*.6,y);bg.addColorStop(0,"#1b2a4d");bg.addColorStop(.6,"#080e1e");bg.addColorStop(1,"#050a18");o.fillStyle=bg;o.fillRect(0,0,W,y);
+  const bd=o.createLinearGradient(0,0,W,y);["#ffe9a0","#9c6c17","#f6d06b","#7d540f","#ffe08a"].forEach((k,i)=>bd.addColorStop(i/4,k));o.strokeStyle=bd;o.lineWidth=10;o.strokeRect(5,5,W-10,y-10);
+  o.drawImage(big,0,0,W*2,y*2,0,0,W,y);
+  return out;
+}
+async function saveImage(btn){
+  btn.disabled=true;const t=btn.textContent;btn.textContent="画像を作成中…";
+  try{
+    try{await Promise.all(['400 40px "Dela Gothic One"','500 24px "Zen Kaku Gothic New"','700 24px "Zen Kaku Gothic New"','900 24px "Zen Kaku Gothic New"','italic 800 40px "Barlow Condensed"','24px DotGothic16'].map(f=>document.fonts.load(f,"騎手勝ABC123")))}catch(e){}
+    const cv=drawCard(),o=document.createElement("div");o.className="shot";
+    const im=new Image();im.alt="結果カード";im.src=cv.toDataURL("image/png");
+    const p=document.createElement("p");p.textContent="画像を長押し（PCは右クリック）して保存してください";
+    const c=document.createElement("button");c.className="big";c.textContent="閉じる";c.onclick=()=>o.remove();
+    const d=document.createElement("button");d.className="big";d.textContent="端末に保存";d.hidden=true;
+    const st=document.createElement("p");st.className="sub";
+    d.onclick=async()=>{
+      try{
+        const dl=await claude.use("downloads");if(!dl)throw{code:"unavailable"};
+        const bl=await new Promise((r,j)=>cv.toBlob(x=>x?r(x):j(0),"image/png"));
+        await dl.save({filename:"jockey-slot-result.png",data:bl});st.textContent="保存しました";
+      }catch(e){st.textContent=e&&e.code==="declined"?"保存をキャンセルしました":"この環境では直接保存できません。画像を長押しして保存してください"}
+    };
+    o.append(p,im,d,st,c);document.body.append(o);scrollTo(0,0);btn.textContent=t;btn.disabled=false;
+    try{window.claude?.use("downloads").then(x=>{if(x){d.hidden=false;p.textContent="「端末に保存」を押すか、画像を長押しして保存できます"}}).catch(()=>{})}catch(e){}
+  }catch(e){btn.textContent="画像を作れませんでした";setTimeout(()=>{btn.textContent=t;btn.disabled=false},2500)}
+}
+function result(){
+  bgmStop();
+  document.body.classList.remove("fever");
+  const mine=score(S),place=1+Array.from({length:9},rival).filter(x=>x>mine).length,t=title(S);
+  if(S.career===undefined)S.career=career(S);
+  LR={place,t,car:S.career};if(!S.saved)resultSound(place);const b=store.get();if(!S.expelled&&(!b||mine>(b.score??b.wins+b.g1*80)))store.set({wins:S.wins,g1:S.g1,graded:graded(S),score:mine,title:t});
+  if(!S.saved){S.saved=1;if(!S.expelled)top3.add({name,title:t,rating:sum(S),wins:S.wins,graded:graded(S),g1:S.g1,age:S.age})}
+  app.innerHTML=`<div class="card"><p class="center">${esc(name)} ／ ${endLabel(S)}</p><h2>${t}</h2><p class="center sub cmt">${COMMENT[t]||""}</p>
+  ${S.career?`<p class="center career">引退後の進路<b>${S.career[0]}</b></p><p class="center sub cmt">${S.career[1]}</p>`:""}
+  <div class="stats"><div><b>${S.wins}</b><small>通算勝利</small></div><div><b>${graded(S)}</b><small>重賞勝利</small></div><div><b>${S.g1}</b><small>G1勝利</small></div><div><b>${S.money.toFixed(1)}</b><small>賞金（億円）</small></div></div>
+  <p class="center"><strong>同期10人中 ${place}位</strong></p>
+  <div class="total"><span>騎手レーティング</span><b>${sum(S)}</b><small>/ 800</small></div>
+  <div class="abil">${AB.map((a,i)=>`<div>${a}<b class="r${rank(S.v[i])}">${rank(S.v[i])}<i>${S.v[i]}</i></b></div>`).join("")}</div>
+  ${mainWins(S)}${feverHTML(S)}${yearHTML(S)}</div>
+  <p class="center sub">能力は引退時点のランクです</p>
+  <button class="big" id="go">もう1回</button><button id="sv">結果を画像で保存</button><a class="sharex" id="sx" href="https://x.com/intent/post?text=%23%E9%A8%8E%E6%89%8B%E4%BA%BA%E7%94%9F%E3%82%B9%E3%83%AD%E3%83%83%E3%83%88%E3%80%80%E8%A3%BD%E4%BD%9C%E8%80%85%EF%BC%9A%40umazuki_makahk" target="_blank" rel="noopener noreferrer">Xでシェア</a>`;
+  go.onclick=()=>{titleScreen();scrollTo(0,0)};sv.onclick=()=>saveImage(sv);
+  scrollTo(0,0);
+}
+titleScreen();
+</script>
+</body></html>
