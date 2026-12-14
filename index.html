@@ -928,7 +928,16 @@ async function saveImage(btn){
     const sh=document.createElement("a");sh.className="sharex";sh.target="_blank";sh.rel="noopener noreferrer";sh.textContent="画像をコピーしてXでシェア";
     sh.href=document.getElementById("sx")?.href||"https://x.com/intent/post?text=%23%E9%A8%8E%E6%89%8B%E4%BA%BA%E7%94%9F%E3%82%B9%E3%83%AD%E3%83%83%E3%83%88&url=https%3A%2F%2Fmakahikichance.github.io";
     const hint=document.createElement("p");hint.className="sub";hint.textContent="押すと画像をコピーしてXを開きます。投稿欄で貼り付けてください";
-    sh.addEventListener("click",()=>{try{
+    /* 端末の共有機能（スマホのブラウザ）が使えるときは、画像とテキストをまとめてXなどに渡す。使えないときは、画像をコピーしてXを開く */
+    let shareFile=null,shareFailed=false;
+    const shareQ=new URL(sh.href).searchParams;
+    cv.toBlob(b=>{if(!b)return;try{const f=new File([b],"jockeyslot-result.png",{type:"image/png"});
+      if(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})){shareFile=f;sh.textContent="画像つきでXにシェア";hint.textContent="共有画面でXを選ぶと、画像つきで投稿できます"}}catch(e){}},"image/png");
+    sh.addEventListener("click",e=>{
+      if(shareFile&&!shareFailed){e.preventDefault();
+        navigator.share({files:[shareFile],text:shareQ.get("text")||"",url:shareQ.get("url")||""}).catch(err=>{if(err&&err.name==="AbortError")return;shareFailed=true;sh.textContent="画像をコピーしてXでシェア";hint.textContent="共有できませんでした。もう一度押すと、画像をコピーしてXを開きます"});
+        return}
+      try{
       const bp=new Promise((r,j)=>cv.toBlob(x=>x?r(x):j(0),"image/png"));
       navigator.clipboard.write([new ClipboardItem({"image/png":bp})]).then(()=>{hint.textContent="画像をコピーしました。Xの投稿欄で貼り付けてください"}).catch(()=>{hint.textContent="画像をコピーできませんでした。画像を保存して、ポストに添付してください"})
     }catch(e){hint.textContent="画像をコピーできませんでした。画像を保存して、ポストに添付してください"}});
