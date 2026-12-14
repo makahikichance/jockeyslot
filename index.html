@@ -215,6 +215,10 @@ body.fever .cabinet{background:linear-gradient(135deg,#ff5d5d,#ffd23f,#52e07a,#4
 .ad.sticky{position:fixed;left:0;right:0;bottom:0;z-index:15;max-width:none;padding:2px 0 env(safe-area-inset-bottom,0px);background:var(--night);border-top:1px solid var(--line)}
 .ad.sticky small{margin:0;line-height:1.2}
 body:has(.ad.sticky .adbox>:not(script)){padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+/* 連打してもダブルタップで画面が拡大しないようにする（ピンチ操作や通常のタップはそのまま） */
+html,body{touch-action:manipulation}
+button,.big,.link,.sharex,.choices button,.reel{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,.big,.link,.sharex{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}.cutin{display:none}}
 </style>
 <main id="app"></main>
