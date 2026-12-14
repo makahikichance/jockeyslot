@@ -210,11 +210,11 @@ body.fever .cabinet{background:linear-gradient(135deg,#ff5d5d,#ffd23f,#52e07a,#4
 .ad{max-width:460px;margin:0 auto;padding:4px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));text-align:center}
 .ad small{display:block;font-size:.62rem;letter-spacing:.2em;color:var(--sub);opacity:.7;margin-bottom:4px}
 .adbox{min-height:50px;display:flex;justify-content:center;overflow:hidden;max-width:100%}
-.ad:not(:has(.adbox>:not(script))){display:none}
-/* 320x50はタイトル画面と結果画面で画面の一番下に固定。読み込まれたときだけ表示し、本文が隠れないよう余白を確保 */
+
+/* 320x50はタイトル画面と結果画面で画面の一番下に固定。本文が隠れないよう余白を確保 */
 .ad.sticky{position:fixed;left:0;right:0;bottom:0;z-index:15;max-width:none;padding:2px 0 env(safe-area-inset-bottom,0px);background:var(--night);border-top:1px solid var(--line)}
 .ad.sticky small{margin:0;line-height:1.2}
-body:has(.ad.sticky .adbox>:not(script)):not(:has(.dock)){padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+body:not(:has(.dock)){padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 /* 広告はタイトル画面と結果画面だけ。ゲーム画面（.dockがある間）は隠す */
 body:has(.dock) .ad{display:none}
 /* 連打してもダブルタップで画面が拡大しないようにする（ピンチ操作や通常のタップはそのまま） */
@@ -224,7 +224,7 @@ button,.big,.link,.sharex{-webkit-user-select:none;user-select:none;-webkit-touc
 @media (prefers-reduced-motion:reduce){*{animation:none!important}.cutin{display:none}}
 </style>
 <main id="app"></main>
-<!-- 広告枠：画面の一番下（フッター）。タイトル画面と結果画面だけに出し、広告が読み込まれたときだけ表示する -->
+<!-- 広告枠：画面の一番下（フッター）。タイトル画面と結果画面だけに出し、枠は常に表示する -->
 <aside class="ad sticky" aria-label="広告"><small>広告</small><div class="adbox">
 <!--  ad tags Size: 320x50 ZoneId:90075137-->
 <script type="text/javascript" src="https://js.waqool.com/t/075/137/a90075137.js"></script>
@@ -380,8 +380,8 @@ function year(s){
     let exp=Math.pow(skill/60,2)*Math.pow((horses+12)/60,1.4)*14*f*(s.age<21?.75:1)*(s.wins<30?2.5:s.wins<50?1.8:1); exp=exp>30?30+(exp-30)*.45:exp;exp=exp>40?40+(exp-40)*5:exp;exp=exp>70?70+(exp-70)*.12:exp; /* 新人の減量特典：通算30勝未満・50勝未満は勝ちやすい。年間の勝ち星の伸びすぎを抑える */
     /* 天才型：1年目の能力合計が155を超えるほど最低保証が跳ね上がり、185以上で80勝以上 */
     const gen=s.yearly.length===0?Math.max(Math.round(Math.max(0,Math.min(1,(sum(s)-145)/30))*ri(5,33)),Math.round(Math.pow(Math.max(0,Math.min(1,(sum(s)-155)/30)),2)*ri(70,85))):0; /* 145超えで5〜33勝の上乗せ（有望株）、155超えから天才型 */
-    let w=Math.max(off?0:Math.max(ri(4,6),(s.age>=38&&(s.lastWins||0)>=100?Math.min(Math.ceil(.7*s.lastWins),100):Math.ceil(.4*(s.lastWins||0))),s.wins<30?ri(10,16)+gen:0),Math.round(exp*(fv?ft.win:1)*(.7+rnd()*.6)+v(UN)/30*rnd()))+(fv?ri(3,7):0);
-    if(s.legend&&!off)w=Math.round(w*1.8); /* 伝説の騎手：全盛期を3回迎えた騎手のうち半数は、以後の勝ち星がさらに伸びる */
+    const boost=s.legend&&!off?(s.age<40?1.8:s.age<45?1.4:1):1; /* 伝説の騎手の上乗せは年齢とともに薄れる。最低保証には掛けない（180勝の固定化を防ぐ） */
+    let w=Math.max(off?0:Math.max(ri(4,6),(s.age>=38&&(s.lastWins||0)>=100?Math.min(Math.ceil(.7*s.lastWins),100):Math.ceil(.4*(s.lastWins||0))),s.wins<30?ri(10,16)+gen:0),Math.round((exp*(fv?ft.win:1)*(.7+rnd()*.6)+v(UN)/30*rnd())*boost))+(fv?ri(3,7):0);
     let lam=Math.pow(skill/65,3)*Math.pow(horses/62,2.2)*(.6+v(MEN)/130+v(UN)/400+s.bonusG1)*.18*f;
     if(fv)lam=Math.min(lam*ft.lam+ft.base,2.5);
     if(up>1)lam=Math.min(lam*up*(jp?1.6:1)+(jp?.2*f:0),2.5); /* 優駿との出会い */
