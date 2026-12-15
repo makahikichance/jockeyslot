@@ -1,5 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>騎手人生スロット</title>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style><title>騎手人生スロット</title>
 <meta name="claude:search" content="競馬の騎手の一生を1タップずつ回して遊ぶ人生スロットゲーム。8つの能力がGからSに育ち、分かれ道や事件を経て、通算勝利数、重賞勝利数、G1勝利数の結果カードが出る。ナイター競馬場と金枠の筐体、枠色のスマホ向けデザイン。優駿との出会いは大当たりイベントで重賞を勝ちやすくなり、全盛期にはフィーバータイムに突入する。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta property="og:type" content="website">
@@ -209,14 +208,22 @@ body.fever .cabinet{background:linear-gradient(135deg,#ff5d5d,#ffd23f,#52e07a,#4
 @keyframes shake{25%{transform:translate(2px,-2px)}75%{transform:translate(-2px,2px)}}
 .ad{max-width:460px;margin:0 auto;padding:4px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));text-align:center}
 .ad small{display:block;font-size:.62rem;letter-spacing:.2em;color:var(--sub);opacity:.7;margin-bottom:4px}
-.adbox{min-height:50px;display:flex;justify-content:center;overflow:hidden;max-width:100%}
-
-/* 320x50はタイトル画面と結果画面で画面の一番下に固定。本文が隠れないよう余白を確保 */
-.ad.sticky{position:fixed;left:0;right:0;bottom:0;z-index:15;max-width:none;padding:2px 0 env(safe-area-inset-bottom,0px);background:var(--night);border-top:1px solid var(--line)}
-.ad.sticky small{margin:0;line-height:1.2}
-body:not(:has(.dock)){padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
-/* 広告はタイトル画面と結果画面だけ。ゲーム画面（.dockがある間）は隠す */
-body:has(.dock) .ad{display:none}
+.adbox{min-height:50px;min-width:320px;display:flex;justify-content:center;overflow:hidden;max-width:100%}
+/* 広告はホーム画面と結果画面だけ表示。プレイ中は非表示 */
+body:not([data-scr="title"]):not([data-scr="result"]) .ad{display:none}
+/* スマホで画面内に収まるよう、ゲーム中の縦の余白を詰める */
+main{padding-block:8px 10px;gap:8px}
+.head b{font-size:1.15rem}
+.stats>div{padding:2px 0}.stats b{font-size:1.45rem}.stats small{font-size:.65rem}
+.cabinet{padding:4px}.reels{gap:3px;padding:4px}
+.cap{padding:2px 0;font-size:.64rem}
+.reel .win{height:50px}
+.reel .gain{height:26px}.reel .gain .rank{font-size:1.3rem}.reel .gain .val{font-size:1.05rem}
+.total{padding:2px 12px}.total b{font-size:1.4rem}
+.dock{gap:8px}.dock .news{min-height:96px;padding:6px 10px}
+.dock .big{height:62px;font-size:1rem}
+.dock .link{height:30px}
+.dock .col{gap:6px}
 /* 連打してもダブルタップで画面が拡大しないようにする（ピンチ操作や通常のタップはそのまま） */
 html,body{touch-action:manipulation}
 button,.big,.link,.sharex,.choices button,.reel{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -224,10 +231,10 @@ button,.big,.link,.sharex{-webkit-user-select:none;user-select:none;-webkit-touc
 @media (prefers-reduced-motion:reduce){*{animation:none!important}.cutin{display:none}}
 </style>
 <main id="app"></main>
-<!-- 広告枠：画面の一番下（フッター）。タイトル画面と結果画面だけに出し、枠は常に表示する -->
-<aside class="ad sticky" aria-label="広告"><small>広告</small><div class="adbox">
-<!--  ad tags Size: 320x50 ZoneId:90075137-->
-<script type="text/javascript" src="https://js.waqool.com/t/075/137/a90075137.js"></script>
+<!-- 広告枠：ホーム画面と結果画面だけ、コンテンツの一番下（固定表示なし）に出す。プレイ中は非表示 -->
+<aside class="ad" aria-label="広告"><small>広告</small><div class="adbox">
+<!--  ad tags Size: 320x50 ZoneId:90075226-->
+<script type="text/javascript" src="https://js.waqool.com/t/075/226/a90075226.js" onerror="var a=this.closest('.ad');if(a)a.hidden=true"></script>
 </div></aside>
 <script data-goatcounter="https://makahikichance.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
@@ -237,6 +244,8 @@ const AB=["逃げ・先行","差し・追込","勝負勘","相馬眼","フィジ
 const [NIGE,SASHI,KAN,SOMA,PHY,MEN,EIGYO,UN]=[0,1,2,3,4,5,6,7];
 const RANKS="GFEDCBAS",TH=[0,30,40,50,60,70,80,90];
 const sum=s=>s.v.reduce((a,b)=>a+b,0);
+const sumFinal=s=>sum(s)-s.v[PHY]+finalV(s,PHY); /* 結果画面のレーティング（フィジカルは最高値） */
+const finalV=(s,i)=>i===PHY?Math.max(s.top[PHY],s.v[PHY]):s.v[i]; /* 結果のフィジカルは、年齢による衰えを除いて、最も高かったときの数値を出す */
 const rank=v=>{let i=0;while(i<7&&v>=TH[i+1])i++;return RANKS[i]};
 const rnd=Math.random, ri=(a,b)=>a+Math.floor(rnd()*(b-a+1)), pick=a=>a[Math.floor(rnd()*a.length)], chance=p=>rnd()<p;
 const weighted=l=>{let r=rnd()*l.reduce((s,x)=>s+x[1],0);for(const x of l){r-=x[1];if(r<0)return x}return l[0]};
@@ -377,11 +386,12 @@ function year(s){
     if(s.away){f*=.4;off=1;s.away=0}
     const skill=(Math.max(v(NIGE),v(SASHI))*1.4+Math.min(v(NIGE),v(SASHI))*.6+v(KAN)+v(PHY)+v(MEN)*.6)/4.6;
     const horses=v(EIGYO)*.7+v(SOMA)*.3;
-    let exp=Math.pow(skill/60,2)*Math.pow((horses+12)/60,1.4)*14*f*(s.age<21?.75:1)*(s.wins<30?2.5:s.wins<50?1.8:1); exp=exp>30?30+(exp-30)*.45:exp;exp=exp>40?40+(exp-40)*5:exp;exp=exp>70?70+(exp-70)*.12:exp; /* 新人の減量特典：通算30勝未満・50勝未満は勝ちやすい。年間の勝ち星の伸びすぎを抑える */
+    let exp=Math.pow(skill/60,2)*Math.pow((horses+12)/60,1.4)*9.5*f*(s.age<21?.75:1)*(s.wins<30?2.5:s.wins<50?1.8:1); exp=exp>30?30+(exp-30)*.45:exp;exp=exp>40?40+(exp-40)*5:exp;exp=exp>70?70+(exp-70)*.6:exp; /* 新人の減量特典：通算30勝未満・50勝未満は勝ちやすい。年間の勝ち星の伸びすぎを抑える */
     /* 天才型：1年目の能力合計が155を超えるほど最低保証が跳ね上がり、185以上で80勝以上 */
     const gen=s.yearly.length===0?Math.max(Math.round(Math.max(0,Math.min(1,(sum(s)-145)/30))*ri(5,33)),Math.round(Math.pow(Math.max(0,Math.min(1,(sum(s)-155)/30)),2)*ri(70,85))):0; /* 145超えで5〜33勝の上乗せ（有望株）、155超えから天才型 */
-    const boost=s.legend&&!off?(s.age<40?1.8:s.age<45?1.4:1):1; /* 伝説の騎手の上乗せは年齢とともに薄れる。最低保証には掛けない（180勝の固定化を防ぐ） */
-    let w=Math.max(off?0:Math.max(ri(4,6),(s.age>=38&&(s.lastWins||0)>=100?Math.min(Math.ceil(.7*s.lastWins),100):Math.ceil(.4*(s.lastWins||0))),s.wins<30?ri(10,16)+gen:0),Math.round((exp*(fv?ft.win:1)*(.7+rnd()*.6)+v(UN)/30*rnd())*boost))+(fv?ri(3,7):0);
+    /* 倍率は通常の勝ち星の計算にだけ掛ける（最低保証には掛けない）。全盛期の39歳までは3.5倍。伝説の騎手（全盛期を3回迎えた騎手の半数）はさらに39歳まで5倍、40〜44歳は1.5倍、45歳以降はなし */
+    const lm=(s.legend&&!off?(s.age<=39?5:s.age<=44?1.5:1):1)*(fv&&s.age<=39?3.5:1);
+    let w=Math.max(off?0:Math.max(ri(4,6),(s.age>=38&&(s.lastWins||0)>=100?Math.min(Math.ceil(.7*s.lastWins),100):Math.ceil(.4*(s.lastWins||0))),s.wins<30?ri(10,16)+gen:0),Math.round((exp*(fv?ft.win:1)*(.7+rnd()*.6)+v(UN)/30*rnd())*lm))+(fv?ri(3,7):0);
     let lam=Math.pow(skill/65,3)*Math.pow(horses/62,2.2)*(.6+v(MEN)/130+v(UN)/400+s.bonusG1)*.18*f;
     if(fv)lam=Math.min(lam*ft.lam+ft.base,2.5);
     if(up>1)lam=Math.min(lam*up*(jp?1.6:1)+(jp?.2*f:0),2.5); /* 優駿との出会い */
@@ -675,7 +685,7 @@ function titleScreen(){
   bgmStop();
   document.body.classList.remove("fever");
   const b=store.get();
-  app.innerHTML=`<header class="hero"><div class="streaks"><i></i><i></i><i></i><i></i><i></i></div><p class="kick">RACING LIFE SLOT</p><div class="bulbs"></div><h1><b>騎手人生</b><span>スロット</span></h1><div class="bulbs"></div><p class="catch">一鞍に懸けた、一生。</p></header>
+  document.body.dataset.scr="title";app.innerHTML=`<header class="hero"><div class="streaks"><i></i><i></i><i></i><i></i><i></i></div><p class="kick">RACING LIFE SLOT</p><div class="bulbs"></div><h1><b>騎手人生</b><span>スロット</span></h1><div class="bulbs"></div><p class="catch">一鞍に懸けた、一生。</p></header>
   <div class="gates">${WAKU.map((c,i)=>`<i style="background:${c[0]};color:${c[1]};--i:${i}">${i+1}</i>`).join("")}</div>
   <div class="center"><p class="lead"><span>競馬学校の門をくぐり、</span><span>半年、そして1年ずつ</span><span>リールを回して、</span><span>ひとりの騎手の一生を育てよう。</span></p>
   <p class="lead"><span>8つの能力がG〜Sへと育ち、</span><span>運命の分かれ道が待つ。</span><br><span>あなたの選択、</span><span>名馬との出会い、</span><span>全盛期の到来、</span><span>あらゆる経験を経て</span><span>トップジョッキーを</span><span>目指せ！</span></p>
@@ -716,7 +726,7 @@ function enroll(){name=typed||randomName();S=born();asked=-1;main()}
 const dlCls=d=>d>=12?"up5":d>=8?"up4":d>=7?"up3":d>=5?"up25":d>=3?"up2":d>0?"up":d<=-5?"dn dn2":d<0?"dn":"z";
 const rankHTML=v=>{const r=rank(v);return`<span class="rank r${r}">${r}</span><span class="val r${r}">${v}</span>`};
 function main(){
-  app.innerHTML=`<div class="head"><b id="age"></b><span class="sub" id="who"></span></div>
+  document.body.dataset.scr="play";app.innerHTML=`<div class="head"><b id="age"></b><span class="sub" id="who"></span></div>
   <div class="feverbar" id="fvb" hidden><b>全盛期 FEVER</b><span id="fvt"></span></div>
   <div class="course" aria-hidden="true"><i id="bar"></i></div>
   <div class="stats"><div><b id="w">0</b><small>通算勝利</small></div><div><b id="j">0</b><small>重賞勝利</small></div><div><b id="g">0</b><small>G1勝利</small></div><div><b id="y">0.0</b><small>賞金（億円）</small></div></div>
@@ -724,7 +734,7 @@ function main(){
   <div class="total"><span>騎手レーティング</span><b id="tot">0</b><small>/ 800</small></div>
   <div class="dock"><div class="panel news" id="news" aria-live="polite"><p>競馬学校の門をくぐった。ここから3年間の修業だ。</p></div>
   <div class="col"><button class="big" id="go">発走</button><button class="link" id="bk">タイトルへ戻る</button></div></div>`;
-  scrollTo(0,0);head();go.onclick=turn;
+  head();go.onclick=turn;
   bk.onclick=()=>{
     const ov=document.createElement("div");ov.className="modal";
     ov.innerHTML=`<div class="box"><p><b>タイトルへ戻りますか？</b></p><p class="sub">この騎手人生は途中で終わり、記録（過去TOP3・自己ベスト）には残りません。</p><button class="big" data-k="stay">続ける</button><button class="link" data-k="quit">タイトルへ戻る</button></div>`;
@@ -877,12 +887,12 @@ function drawCard(){
   stats.forEach((q,i)=>{const x=P+cw*i+cw/2;let sz=54;while(sz>28&&wid(String(q[0]),`400 ${sz}px ${F.dot}`)>cw-16)sz-=2;T(String(q[0]),x,y+58,`400 ${sz}px ${F.dot}`,"#ffb62e","center");T(q[1],x,y+88,`500 18px ${F.b}`,"#d8dde8","center")});
   y+=sh+46;T(`同期10人中 ${LR.place}位`,cx,y,`900 30px ${F.b}`,ink,"center");y+=26;
   const gw=(W-2*P-30)/4,gh=92;
-  AB.forEach((a,i)=>{const x=P+(gw+10)*(i%4),yy=y+(gh+10)*Math.floor(i/4),r=rank(s.v[i]);R(x,yy,gw,gh,8,"#05070d");
+  AB.forEach((a,i)=>{const x=P+(gw+10)*(i%4),yy=y+(gh+10)*Math.floor(i/4),fv=finalV(s,i),r=rank(fv);R(x,yy,gw,gh,8,"#05070d");
     T(a,x+gw/2,yy+24,`900 18px ${F.b}`,ink,"center");
-    const rw=wid(r,`italic 800 52px ${F.n}`),vw=wid(String(s.v[i]),`italic 800 30px ${F.n}`),sx=x+gw/2-(rw+8+vw)/2;
-    T(r,sx,yy+76,`italic 800 52px ${F.n}`,RC[r],"left");T(String(s.v[i]),sx+rw+8,yy+76,`italic 800 30px ${F.n}`,RC[r],"left")});
+    const rw=wid(r,`italic 800 52px ${F.n}`),vw=wid(String(fv),`italic 800 30px ${F.n}`),sx=x+gw/2-(rw+8+vw)/2;
+    T(r,sx,yy+76,`italic 800 52px ${F.n}`,RC[r],"left");T(String(fv),sx+rw+8,yy+76,`italic 800 30px ${F.n}`,RC[r],"left")});
   y+=(gh+10)*2-10;
-  y+=40;T(`騎手レーティング ${sum(s)} / 800`,cx,y,`900 28px ${F.b}`,"#ffb62e","center");
+  y+=40;T(`騎手レーティング ${sumFinal(s)} / 800`,cx,y,`900 28px ${F.b}`,"#ffb62e","center");
   const chips=(items)=>{let x=P;y+=4;let row=y;items.forEach(it=>{const f=`700 21px ${F.b}`,sf=`500 16px ${F.b}`,bw=it.bw||46,w=6+bw+8+wid(it.main,f)+(it.small?8+wid(it.small,sf):0)+10;
       if(x+w>W-P&&x>P){x=P;row+=44}
       R(x,row,w,36,7,"#05070d");R(x+3,row+3,bw,30,5,it.col);T(it.badge,x+3+bw/2,row+25,`400 19px ${F.n}`,"#fff","center");
@@ -955,15 +965,15 @@ function result(){
   const mine=score(S),place=1+Array.from({length:9},rival).filter(x=>x>mine).length,t=title(S);
   if(S.career===undefined)S.career=career(S);
   LR={place,t,car:S.career};if(!S.saved)resultSound(place);const b=store.get();if(!S.expelled&&(!b||mine>(b.score??b.wins+b.g1*80)))store.set({wins:S.wins,g1:S.g1,graded:graded(S),score:mine,title:t});
-  if(!S.saved){S.saved=1;if(!S.expelled)top3.add({name,title:t,rating:sum(S),wins:S.wins,graded:graded(S),g1:S.g1,age:S.age})}
-  app.innerHTML=`<div class="card"><p class="center">${esc(name)} ／ ${endLabel(S)}</p><h2>${t}</h2><p class="center sub cmt">${COMMENT[t]||""}</p>
+  if(!S.saved){S.saved=1;if(!S.expelled)top3.add({name,title:t,rating:sumFinal(S),wins:S.wins,graded:graded(S),g1:S.g1,age:S.age})}
+  document.body.dataset.scr="result";app.innerHTML=`<div class="card"><p class="center">${esc(name)} ／ ${endLabel(S)}</p><h2>${t}</h2><p class="center sub cmt">${COMMENT[t]||""}</p>
   ${S.career?`<p class="center career">引退後の進路<b>${S.career[0]}</b></p><p class="center sub cmt">${S.career[1]}</p>`:""}
   <div class="stats"><div><b>${S.wins}</b><small>通算勝利</small></div><div><b>${graded(S)}</b><small>重賞勝利</small></div><div><b>${S.g1}</b><small>G1勝利</small></div><div><b>${S.money.toFixed(1)}</b><small>賞金（億円）</small></div></div>
   <p class="center"><strong>同期10人中 ${place}位</strong></p>
-  <div class="total"><span>騎手レーティング</span><b>${sum(S)}</b><small>/ 800</small></div>
-  <div class="abil">${AB.map((a,i)=>`<div>${a}<b class="r${rank(S.v[i])}">${rank(S.v[i])}<i>${S.v[i]}</i></b></div>`).join("")}</div>
+  <div class="total"><span>騎手レーティング</span><b>${sumFinal(S)}</b><small>/ 800</small></div>
+  <div class="abil">${AB.map((a,i)=>{const v=finalV(S,i);return`<div>${a}<b class="r${rank(v)}">${rank(v)}<i>${v}</i></b></div>`}).join("")}</div>
   ${mainWins(S)}${feverHTML(S)}${yearHTML(S)}</div>
-  <p class="center sub">能力は引退時点のランクです</p>
+  <p class="center sub">能力は引退時点のランクです（フィジカルは最も高かったときの数値）</p>
   <button class="big" id="go">もう1回</button><button id="sv">結果を画像で保存</button><a class="sharex" id="sx" href="https://x.com/intent/post?text=%23%E9%A8%8E%E6%89%8B%E4%BA%BA%E7%94%9F%E3%82%B9%E3%83%AD%E3%83%83%E3%83%88%E3%80%80%E8%A3%BD%E4%BD%9C%E8%80%85%EF%BC%9A%40umazuki_makahk&url=https%3A%2F%2Fmakahikichance.github.io" target="_blank" rel="noopener noreferrer">Xでシェア</a>`;
   go.onclick=()=>{titleScreen();scrollTo(0,0)};sv.onclick=()=>saveImage(sv);
   scrollTo(0,0);
