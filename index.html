@@ -386,12 +386,12 @@ function year(s){
     if(s.away){f*=.4;off=1;s.away=0}
     const skill=(Math.max(v(NIGE),v(SASHI))*1.4+Math.min(v(NIGE),v(SASHI))*.6+v(KAN)+v(PHY)+v(MEN)*.6)/4.6;
     const horses=v(EIGYO)*.7+v(SOMA)*.3;
-    let exp=Math.pow(skill/60,2)*Math.pow((horses+12)/60,1.4)*9.5*f*(s.age<21?.75:1)*(s.wins<30?2.5:s.wins<50?1.8:1); exp=exp>30?30+(exp-30)*.45:exp;exp=exp>40?40+(exp-40)*5:exp;exp=exp>70?70+(exp-70)*.6:exp; /* 新人の減量特典：通算30勝未満・50勝未満は勝ちやすい。年間の勝ち星の伸びすぎを抑える */
+    let exp=Math.pow(skill/60,2)*Math.pow((horses+12)/60,1.4)*9.5*f*(s.age<21?.75:1)*(s.wins<30?2.5:s.wins<50?1.8:1); exp=exp>30?30+(exp-30)*.45:exp;exp=exp>40?40+(exp-40)*5:exp;exp=exp>70?70+(exp-70)*1:exp; /* 新人の減量特典：通算30勝未満・50勝未満は勝ちやすい。年間の勝ち星の伸びすぎを抑える */
     /* 天才型：1年目の能力合計が155を超えるほど最低保証が跳ね上がり、185以上で80勝以上 */
     const gen=s.yearly.length===0?Math.max(Math.round(Math.max(0,Math.min(1,(sum(s)-145)/30))*ri(5,33)),Math.round(Math.pow(Math.max(0,Math.min(1,(sum(s)-155)/30)),2)*ri(70,85))):0; /* 145超えで5〜33勝の上乗せ（有望株）、155超えから天才型 */
-    /* 倍率は通常の勝ち星の計算にだけ掛ける（最低保証には掛けない）。全盛期の39歳までは3.5倍。伝説の騎手（全盛期を3回迎えた騎手の半数）はさらに39歳まで5倍、40〜44歳は1.5倍、45歳以降はなし */
-    const lm=(s.legend&&!off?(s.age<=39?5:s.age<=44?1.5:1):1)*(fv&&s.age<=39?3.5:1);
-    let w=Math.max(off?0:Math.max(ri(4,6),(s.age>=38&&(s.lastWins||0)>=100?Math.min(Math.ceil(.7*s.lastWins),100):Math.ceil(.4*(s.lastWins||0))),s.wins<30?ri(10,16)+gen:0),Math.round((exp*(fv?ft.win:1)*(.7+rnd()*.6)+v(UN)/30*rnd())*lm))+(fv?ri(3,7):0);
+    /* 倍率は通常の勝ち星の計算にだけ掛ける（最低保証には掛けない）。全盛期の39歳までは3.5倍。伝説の騎手（全盛期を3回迎えた騎手の半数）はさらに39歳まで10倍、40〜44歳は2.5倍、45歳以降はなし */
+    const lm=(s.legend&&!off?(s.age<=39?10:s.age<=44?2.5:1):1)*(fv&&s.age<=39?3.5:1);
+    let w=Math.min(600,Math.max(off?0:Math.max(ri(4,6),(s.age>=38&&(s.lastWins||0)>=100?Math.min(Math.ceil(.7*s.lastWins),100):Math.ceil(.4*(s.lastWins||0))),s.wins<30?ri(10,16)+gen:0),Math.round((exp*(fv?ft.win:1)*(.7+rnd()*.6)+v(UN)/30*rnd())*lm))+(fv?ri(3,7):0)); /* 年間勝ち星の上限600（倍率が重なって1000勝超になるバグを防ぐ） */
     let lam=Math.pow(skill/65,3)*Math.pow(horses/62,2.2)*(.6+v(MEN)/130+v(UN)/400+s.bonusG1)*.18*f;
     if(fv)lam=Math.min(lam*ft.lam+ft.base,2.5);
     if(up>1)lam=Math.min(lam*up*(jp?1.6:1)+(jp?.2*f:0),2.5); /* 優駿との出会い */
